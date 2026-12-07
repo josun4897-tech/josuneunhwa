@@ -93,18 +93,58 @@ code{overflow-wrap:anywhere}
 .bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px max(4vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));z-index:5}
 .bar .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
 .bar .st{margin-right:auto;font-size:14px;color:var(--mute)}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.steps li{display:flex;gap:10px;align-items:baseline;font-size:14px}
+.steps li b{flex:none;width:4.5em;font-size:12px;text-align:center;border-radius:999px;padding:1px 0;background:var(--sf);color:var(--mute)}
+.steps li.run b{background:var(--warnT);color:var(--warn)}.steps li.ok b{background:var(--okT);color:var(--ok)}.steps li.skip b{background:var(--sf);color:var(--mute)}.steps li.bad b{background:var(--redT);color:var(--red)}
+.verdict{border-left:0;background:var(--ink);color:var(--card);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.verdict h2{margin:0 0 6px;font-size:clamp(20px,2.4vw,26px);line-height:1.25}
+.verdict p{margin:0;font-size:14px;opacity:.8}
+.swot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.swot div{border-radius:10px;padding:12px;background:var(--sf)}
+.swot h3{margin:0 0 4px;font-size:14px}.swot ul{margin:0;padding-left:18px;font-size:14px}
+.swot .s h3{color:var(--ok)}.swot .w h3{color:var(--red)}.swot .o h3{color:var(--blue)}.swot .t h3{color:var(--warn)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px}
+.cards article{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+.cards h3{margin:0 0 4px;font-size:15px}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--ink);padding:6px 8px;white-space:nowrap}
+.tbl td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
+.acct{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.acct p{margin:2px 0 0}
+.learn{border-top:1px solid var(--line);padding:10px 0}
+.learn.off{opacity:.5}
+.learn p{margin:2px 0;font-size:14px}
 .empty{padding:24px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
 @media(max-width:1000px){.grid,.calc{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none}}
-@media(max-width:600px){.f{grid-template-columns:minmax(0,1fr)}.f>span{padding-top:0}nav .aid{display:none}}
+@media(max-width:600px){.swot{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr)}.f>span{padding-top:0}nav .aid{display:none}}
 </style>
 
 <div class="wrap">
 <header><h1>프로모션 광고 스튜디오<small>예산과 기간만 넣으면 기획안 → 광고 소재 → 검수 → 행사 손익까지. 만들기는 AI, 승인은 마케터.</small></h1>
-<div class="engines"><span class="eng">Snipit <b id="snipitSt">확인 중</b></span><span class="eng">Dreamina <b id="dreamSt">확인 중</b></span></div></header>
-<nav role="tablist" id="tabs"><button data-tab="plan" aria-selected="true">① 기획</button><button data-tab="make" aria-selected="false">② 제작</button><button data-tab="review" aria-selected="false">③ 검수</button><button data-tab="event" aria-selected="false">④ 행사·손익</button><button data-tab="lib" aria-selected="false">⑤ 라이브러리</button><button data-tab="brand" aria-selected="false">브랜드 설정</button><span class="aid">액션 ID <b id="aid">—</b></span></nav>
+<div class="engines"><span class="eng">Snipit <b id="snipitSt">확인 중</b></span><span class="eng">Dreamina <b id="dreamSt">확인 중</b></span><span class="eng">성과 데이터 <b id="dataSt">없음</b></span></div></header>
+<nav role="tablist" id="tabs"><button data-tab="diag" aria-selected="true">⓪ 자동 진단</button><button data-tab="plan" aria-selected="false">① 기획</button><button data-tab="make" aria-selected="false">② 제작</button><button data-tab="review" aria-selected="false">③ 검수</button><button data-tab="event" aria-selected="false">④ 행사·손익</button><button data-tab="lib" aria-selected="false">⑤ 라이브러리</button><button data-tab="perf" aria-selected="false">⑥ 성과·학습</button><button data-tab="brand" aria-selected="false">브랜드 설정</button><span class="aid">액션 ID <b id="aid">—</b></span></nav>
+
+<!-- ⓪ 자동 진단 -->
+<section id="t-diag">
+<div class="sec"><h2>쇼핑몰 주소만 넣으세요 <em>사이트·경쟁사·소비자 심리를 AI가 조사하고 세팅까지 추천해요</em></h2><div class="body">
+<div class="two">
+<label>쇼핑몰·웹사이트 주소<input id="dUrl" inputmode="url" placeholder="https://myshop.co.kr"></label>
+<label>월 광고 예산 (원)<input id="dBudget" inputmode="numeric" value="3000000"></label>
+<label>경쟁사 (선택)<input id="dComp" placeholder="쉼표로 구분 · 비우면 AI가 찾아요"></label>
+</div>
+<details style="margin-top:10px"><summary class="note">더 정확하게 (선택)</summary><div class="f" style="margin-top:8px"><span>한 줄 소개</span><input id="dDesc" placeholder="예: 국내산 벌꿀 선물 세트 전문 D2C"></div></details>
+<div class="row" style="margin-top:12px"><button class="b red" id="dRun">자동 진단 시작</button><span class="note" id="dNote">무료 조회 위주 · 경쟁 광고 검색에 1크레딧 · 2~3분</span></div>
+<ol class="steps" id="dSteps"></ol>
+</div></div>
+<div id="dOut"></div>
+</section>
 
 <!-- ① 기획 -->
-<section id="t-plan">
+<section id="t-plan" hidden>
 <div class="sec"><h2>프로모션 브리프 <em>AI가 의도·타겟이 다른 기획안 3개를 만들어요</em></h2><div class="body">
 <div class="two">
 <label>상품·프로모션 대상<input id="pProduct" value="겨울 한정 선물 세트"></label>
@@ -193,6 +233,23 @@ code{overflow-wrap:anywhere}
 <div class="lib" id="lib"></div>
 </section>
 
+<!-- ⑥ 성과·학습 -->
+<section id="t-perf" hidden><div class="grid"><div>
+<div class="sec"><h2>광고 계정 연결 <em>비밀번호·토큰은 이 앱에 넣지도, 저장하지도 않아요</em></h2><div class="body">
+<div class="acct"><div><b>메타 (Facebook·Instagram 광고)</b><p class="note">claude.ai 커넥터의 공식 로그인(OAuth)으로 연결해요. 읽기 전용 권한만 주면 앱은 성과를 읽기만 하고 캠페인을 바꿀 수 없어요.</p></div><span class="tag warn" id="metaSt">커넥터 연결 전 · 파일 업로드 사용</span></div>
+<div class="acct"><div><b>네이버 검색광고</b><p class="note">네이버는 claude.ai 커넥터가 아직 없어요. 검색광고 센터 → 보고서 → 다운로드한 CSV를 아래에 올려 주세요.</p></div><span class="tag warn">파일 업로드 사용</span></div>
+<p class="note" style="margin-bottom:0">보안 원칙: 로그인은 각 플랫폼 화면에서만 · 업로드 파일은 이 브라우저에서 읽고 캠페인별 합계만 저장 · 저장한 성과와 학습은 편집 권한자만 열람.</p>
+</div></div>
+<div class="sec"><h2>실제 성과 올리기 <em>메타 광고 관리자·네이버 검색광고 보고서 (CSV·XLSX)</em></h2><div class="body">
+<div class="row"><input type="file" id="pFile" accept=".csv,.xlsx,.xls" multiple style="flex:1"><label class="note row" style="gap:6px">목표 ROAS<input id="pRoas" inputmode="numeric" value="300" style="width:5.5em">%</label></div>
+<p class="note">캠페인 이름에 액션 ID(예: PR-1207-1530)를 넣으면 기획·소재와 자동으로 이어져요. 이름·연락처 같은 개인정보 열은 읽지 않아요.</p>
+<div id="pTable"></div>
+</div></div></div>
+<aside><div class="sec"><h2>쌓인 학습 <em id="lnN"></em></h2><div class="body">
+<p class="note" style="margin-top:0">성과에서 이긴 이유·진 이유를 규칙으로 남겨요. 켜 둔 학습은 다음 진단·기획·검수에 자동으로 들어가요.</p>
+<button class="b dark" id="lnRun">성과로 학습하기</button><div id="lnList"></div>
+</div></div></aside></div></section>
+
 <!-- 브랜드 설정 -->
 <section id="t-brand" hidden><div class="sec"><h2>브랜드 프로필 <em>모든 AI 결과에 자동 반영돼요</em></h2><div class="body">
 <div class="two">
@@ -207,6 +264,7 @@ code{overflow-wrap:anywhere}
 </div>
 <div class="bar"><div class="in"><span class="st" id="status">연결 중…</span><button class="b dark" id="prep" hidden>생성 준비</button><button class="b pri" id="run" hidden>생성</button></div></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
 const SV='snipit';
@@ -215,7 +273,7 @@ const CHC={메타:'#2f5bff',네이버:'#1fae5b',카카오:'#e3b500',자사몰:'#
 const RATIOS=['1:1','4:5','9:16','3:4','1.91:1','16:9'];
 const BASE_BAN={일반식품:['치료','예방','완치','면역력 강화','다이어트','특효'],건강기능식품:['치료','완치','특효','부작용 없는','즉효','의사 추천'],화장품:['주름 제거','재생','치료','아토피','여드름 치료','의약품'],'패션·잡화':['명품 동일','정품 보장'],생활용품:['살균 100%','무독성'],기타:[]};
 const CK={'자사몰 프로모션':['기획안 승인·액션 ID 발급','혜택 손익 검증 (판매가 하한 확인)','상세페이지·배너 소재 제작','쿠폰·할인 등록','알림톡·마케팅 메시지 발송 예약','광고 세팅 (UTM 포함)','재고 확인','결과 리포트 일정 잡기'],'플랫폼 기획전':['기획전 신청 마감 확인','플랫폼 MD와 금액·수수료 사전 협의','기획전 전용 가격 등록','썸네일·배너 소재 제작','재고 확보','광고 세팅','후속 리뷰 이벤트 준비'],'신제품 론칭':['론칭 메시지·카피 확정','티저·본편 소재 제작','상세페이지 오픈','체험단·인플루언서 섭외','PR 배포','광고 세팅','초기 리뷰 확보 이벤트'],'리뷰·체험단 이벤트':['모집 공고·조건 확정','표시광고(협찬 표기) 안내','제품 발송','리뷰 수집·검수','우수 리뷰 소재 재활용','결과 리포트']};
-const S={tab:'plan',eng:'snipit',ratio:'4:5',ch:['메타','네이버','자사몰'],plans:[],aid:'',brand:{name:'우리 브랜드',ind:'일반식품',tone:'따뜻하고 신뢰감 있는, 과장 없는',ban:'최고, 최초, 100%, 완치, 무조건',line:''},sBrands:[],shots:[],picks:[],refs:[],ref:'',prepared:null,gens:[],checks:{},busy:false,dream:{ok:false,home:'',bin:'dreamina-canvas',skill:'',help:'',out:'',ref:null,prods:[]}};
+const S={learn:[],results:[],research:null,tab:'diag',eng:'snipit',ratio:'4:5',ch:['메타','네이버','자사몰'],plans:[],aid:'',brand:{name:'우리 브랜드',ind:'일반식품',tone:'따뜻하고 신뢰감 있는, 과장 없는',ban:'최고, 최초, 100%, 완치, 무조건',line:''},sBrands:[],shots:[],picks:[],refs:[],ref:'',prepared:null,gens:[],checks:{},busy:false,dream:{ok:false,home:'',bin:'dreamina-canvas',skill:'',help:'',out:'',ref:null,prods:[]}};
 let mcp=null,db=null,assets=null,sample=null,desktop=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -243,7 +301,7 @@ const newAid=()=>{const d=new Date();return `PR-${z(d.getMonth()+1)}${z(d.getDat
 function setAid(a){S.aid=a;$('aid').textContent=a||'—';renderGens();renderChecks()}
 
 /* ---------- tabs ---------- */
-function go(t){S.tab=t;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['plan','make','review','event','lib','brand'].forEach(k=>$('t-'+k).hidden=k!==t);$('prep').hidden=t!=='make';$('run').hidden=t!=='make'||!S.prepared;if(t==='lib')renderLib();if(t==='review')renderDict();if(t==='make')renderEngine()}
+function go(t){S.tab=t;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['diag','plan','make','review','event','lib','perf','brand'].forEach(k=>$('t-'+k).hidden=k!==t);$('prep').hidden=t!=='make';$('run').hidden=t!=='make'||!S.prepared;if(t==='lib')renderLib();if(t==='perf'){renderResults();renderLearn()}if(t==='review')renderDict();if(t==='make')renderEngine()}
 
 /* ---------- ① 기획 ---------- */
 function renderCh(){$('pCh').innerHTML=CH.map(c=>`<button class="b sm${S.ch.includes(c)?' dark':''}" data-ch="${c}" aria-pressed="${S.ch.includes(c)}">${c}</button>`).join('')}
@@ -255,6 +313,7 @@ async function genPlans(){
 ${brandCtx()}
 상품: ${$('pProduct').value} / 예산: ${budget}원 / 기간: ${$('pFrom').value} ~ ${$('pTo').value} / 목표: ${$('pGoal').value} / 혜택: ${$('pOffer').value||'미정(제안해 줘)'} / 운영 매체: ${S.ch.join(', ')}
 추가 맥락: ${$('pCtx').value||'없음'}
+${learnCtx()}
 규칙: 금지 표현을 카피에 쓰지 않는다. 효능·최상급·근거 없는 수치를 쓰지 않는다. 매체 배분은 운영 매체 안에서만, 금액 합이 예산과 같게 원 단위 정수로. 메인 카피 30자 이내, 보조 카피 40자 이내. ref_query는 Meta 광고 라이브러리에서 구도 레퍼런스를 찾을 한국어 검색어 2~4단어.
 JSON만 출력: {"recommend":0,"plans":[{"name":"","intent":"","target":"","offer":"","mix":[{"channel":"","amount":0,"why":""}],"headline":"","subcopy":"","cta":"","background":"이미지 배경·장면 묘사 60자 이내","ref_query":"","kpi":"목표 지표와 수치","risk":""}]}`;
   try{const r=await sample.json(prompt,{modelTier:'default'});
@@ -262,8 +321,9 @@ JSON만 출력: {"recommend":0,"plans":[{"name":"","intent":"","target":"","offe
     S.plans=r.plans.slice(0,3).map((p,i)=>({...p,rec:i===(+r.recommend||0)}));renderPlans();$('planNote').textContent='하나를 골라 제작으로 넘기세요. 수정 요청은 브리프를 고쳐 다시 받으면 돼요.';
   }catch(e){$('planNote').textContent='기획안 생성 실패: '+errMsg(e)}finally{$('genPlans').disabled=false}
 }
-function renderPlans(){
-  $('plans').innerHTML=S.plans.length?`<div class="plans">${S.plans.map((p,i)=>{const mix=(p.mix||[]).filter(m=>+m.amount>0),tot=mix.reduce((a,m)=>a+ +m.amount,0)||1;
+function renderPlans(){$('plans').innerHTML=planCards();if(S.tab==='diag'&&$('dPlans'))$('dPlans').innerHTML=planCards()}
+function planCards(){
+  return S.plans.length?`<div class="plans">${S.plans.map((p,i)=>{const mix=(p.mix||[]).filter(m=>+m.amount>0),tot=mix.reduce((a,m)=>a+ +m.amount,0)||1;
   return `<article class="plan${p.rec?' rec':''}"><div class="row" style="justify-content:space-between"><span class="tag${p.rec?' bad':''}">${p.rec?'AI 추천':'안 '+(i+1)}</span><span class="note">${esc(p.kpi)}</span></div><h3>${esc(p.name)}</h3><p class="note" style="margin:0">${esc(p.intent)}</p>
   <div class="mix">${mix.map(m=>`<i title="${esc(m.channel)}" style="width:${(+m.amount/tot*100).toFixed(1)}%;background:${CHC[m.channel]||'var(--mute)'}"></i>`).join('')}</div>
   <dl>${mix.map(m=>`<dt>${esc(m.channel)}</dt><dd><b>${won(+m.amount)}</b> · ${esc(m.why)}</dd>`).join('')}<dt>타겟</dt><dd>${esc(p.target)}</dd><dt>혜택</dt><dd>${esc(p.offer)}</dd><dt>카피</dt><dd><b>${esc(p.headline)}</b><br>${esc(p.subcopy)} · ${esc(p.cta)}</dd><dt>리스크</dt><dd>${esc(p.risk)}</dd></dl>
@@ -447,6 +507,153 @@ function renderChecks(){const t=$('ckType').value,items=CK[t]||[],key=(S.aid||'�
   $('ck').innerHTML=items.map((it,i)=>`<li><input type="checkbox" id="ck${i}" data-ck="${i}"${c[i]?' checked':''}><label for="ck${i}">${esc(it)}</label></li>`).join('');
   $('ckState').textContent=`${S.aid||'공통'} · ${Object.values(c).filter(Boolean).length}/${items.length} 완료`}
 
+/* ---------- 학습 컨텍스트 ---------- */
+function learnCtx(){const a=S.learn.filter(l=>l.active!==false).slice(0,8);return a.length?`[우리 브랜드가 실제 성과에서 배운 규칙 — 반드시 반영]\n${a.map(l=>`- ${l.rule} (근거: ${l.evidence})`).join('\n')}`:''}
+
+/* ---------- ⓪ 자동 진단 ---------- */
+const STEPS=['사이트 읽기','우리 몰 광고 현황','경쟁사 찾기','경쟁 광고 수집','AI 종합 분석'];
+function step(i,st,t){const li=$('dSteps').children[i];if(!li)return;li.className=st;li.querySelector('b').textContent={run:'진행 중',ok:'완료',skip:'건너뜀',bad:'실패'}[st]||'대기';if(t!=null)li.querySelector('span').textContent=t}
+const arr=p=>{const d=p?.data??p;return Array.isArray(d)?d:(d&&Object.values(d).find(Array.isArray))||[]};
+const textOf=r=>(r?.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n')||(typeof r?.payload==='string'?r.payload:JSON.stringify(r?.payload||''));
+async function diagnose(){
+  let u=$('dUrl').value.trim();if(!u)return $('dNote').textContent='쇼핑몰 주소를 넣어 주세요.';if(!/^https?:\/\//i.test(u))u='https://'+u;
+  let host;try{host=new URL(u).hostname.replace(/^www\./,'')}catch(e){return $('dNote').textContent='주소 형식을 확인해 주세요.'}
+  if(!sample)return $('dNote').textContent='AI 분석은 claude.ai에서 열었을 때만 돼요.';
+  const budget=num('dBudget');$('dRun').disabled=true;$('dOut').innerHTML='';
+  $('dSteps').innerHTML=STEPS.map(s=>`<li><b>대기</b><span>${esc(s)}</span></li>`).join('');
+  const E={site:'',store:null,products:[],coBrands:[],comps:[],ads:[],thumbs:{}};
+  // 1 사이트 읽기 (데스크톱 앱의 브라우저가 있을 때)
+  step(0,'run','사이트 읽는 중…');
+  try{await mcp.callTool('host:claude_browser','navigate',{url:u});const r=await mcp.callTool('host:claude_browser','get_page_text',{});E.site=textOf(r).replace(/\s+/g,' ').slice(0,9000);step(0,E.site?'ok':'skip',E.site?`사이트 본문 ${E.site.length.toLocaleString()}자 읽음`:'본문이 비어 있어요')}
+  catch(e){step(0,'skip','Claude 데스크톱 앱에서 열면 사이트 본문까지 읽어요 · 이번엔 광고 데이터로 진단')}
+  // 2 우리 몰
+  step(1,'run');
+  if(mcp){try{const st=arr(await call('search_stores',{query:host}));E.store=st.find(s=>String(s.domain||'').replace(/^www\./,'')===host)||null;
+    if(E.store){E.products=arr(await call('list_store_products',{store_id:E.store.store_id})).map(p=>p.title).filter(Boolean).slice(0,15);
+      if(E.store.brand_count>1)E.coBrands=arr(await call('list_store_brands',{store_id:E.store.store_id})).slice(0,12).map(b=>({name:b.account?.account_name,ads:b.running_creative_count}));
+      step(1,'ok',`${E.store.name}: 게재 중 광고 ${E.store.running_creative_count}개 · 광고 상품 ${E.store.product_count}개`)}
+    else step(1,'skip','Snipit에 아직 수집되지 않은 몰이에요 · 신규 광고주로 진단')}catch(e){step(1,'bad',errMsg(e))}}else step(1,'skip','Snipit은 claude.ai에서만 연결돼요');
+  // 3 경쟁사 후보 (AI 1차)
+  step(2,'run','카테고리와 경쟁사를 추정하는 중…');let pre={};
+  try{pre=await sample.json(`쇼핑몰 ${host}의 업종과 경쟁 브랜드를 추정한다. 자료가 부족하면 도메인과 소개로 합리적으로 추정하되 확실하지 않으면 confidence를 낮게 둔다.
+소개: ${$('dDesc').value||'없음'}
+사이트 본문: ${E.site.slice(0,4000)||'없음'}
+광고 중인 상품: ${E.products.join(' / ')||'없음'}
+같은 몰 광고 브랜드: ${E.coBrands.map(b=>b.name).join(', ')||'없음'}
+사용자가 적은 경쟁사: ${$('dComp').value||'없음'}
+JSON만: {"brand":"브랜드 이름","category":"카테고리","ad_query":"Meta 광고에서 경쟁 광고를 찾을 한국어 검색어 2~3단어","competitors":["한국에서 실제 광고하는 경쟁 브랜드 이름, 짧은 고유 이름으로 최대 4개"],"confidence":"높음|중간|낮음"}`,{modelTier:'quick'})}catch(e){}
+  const names=[...new Set([...$('dComp').value.split(',').map(s=>s.trim()).filter(Boolean),...(pre.competitors||[])])].slice(0,4);
+  if(mcp)for(const n of names){try{const b=arr(await call('search_brands',{query:n,country:'KR'}));const m=b.find(x=>x.account?.platform==='meta_library')||b[0];E.comps.push({name:n,found:!!m,ads:m?.running_creative_count??null,platform:m?.account?.platform||''})}catch(e){E.comps.push({name:n,found:false})}}
+  else names.forEach(n=>E.comps.push({name:n,found:false}));
+  step(2,names.length?'ok':'skip',names.length?`${names.join(', ')} · ${pre.category||''}`:'경쟁사를 정하지 못했어요');
+  // 4 경쟁 광고
+  step(3,'run');
+  if(mcp&&pre.ad_query){try{const r=await mcp.callTool(SV,'search_creatives',{query:pre.ad_query,platform:'meta_library',country:'kr',ad_status:'active',images:6},{cache:false});let last='';for(const c of (r.content||[])){if(c.type==='text'){const m=c.text.match(/cnt_[A-Za-z0-9]+/g);if(m)last=m[m.length-1]}else if(c.type==='image'&&c.data&&last)E.thumbs[last]=`data:${c.mimeType||'image/jpeg'};base64,${c.data}`}
+    E.ads=arr(payload(r)).filter(x=>/^cnt_/.test(x?.creative_id||'')).slice(0,12).map(x=>({id:x.creative_id,who:x.brand?.name||x.brand_name||x.account?.account_name||x.account?.name||'',txt:String(x.title||x.text||x.caption||x.ad?.body||'').slice(0,160),days:x.ad?.running_days??x.running_days??null}));
+    step(3,'ok',`"${pre.ad_query}" 게재 중 광고 ${E.ads.length}개 · 1크레딧`);refreshCredit()}catch(e){step(3,'bad',errMsg(e))}}else step(3,'skip','검색어가 없거나 Snipit 미연결');
+  // 5 종합 분석
+  step(4,'run','SWOT·소비자 심리·브랜딩·세팅을 짜는 중… (1분 안팎)');
+  const prompt=`너는 한국 D2C 브랜드의 시니어 마케팅 전략가다. 아래 "근거 데이터"만으로 진단하고, 데이터에 없는 사실(매출, 리뷰 수, 수상 등)은 지어내지 않는다. 추정이면 "추정"이라고 쓴다.
+[대상] ${host} / 브랜드 추정: ${pre.brand||'미상'} / 카테고리: ${pre.category||'미상'} / 월 광고 예산 ${budget}원 / 소개: ${$('dDesc').value||'없음'}
+[근거 데이터]
+- 사이트 본문: ${E.site.slice(0,6000)||'읽지 못함'}
+- 우리 몰 광고 현황: ${E.store?`게재 중 광고 ${E.store.running_creative_count}개, 광고 상품: ${E.products.join(' / ')}`:'수집 데이터 없음(신규 광고주로 봄)'}
+- 같은 몰 광고 브랜드: ${E.coBrands.map(b=>`${b.name}(${b.ads})`).join(', ')||'없음'}
+- 경쟁사 게재 광고 수: ${E.comps.map(c=>`${c.name}:${c.found?c.ads+'개':'수집 안 됨'}`).join(', ')||'없음'}
+- 경쟁 광고 문구: ${E.ads.map(a=>`[${a.who}] ${a.txt}${a.days?` (${a.days}일째 게재)`:''}`).join(' | ')||'없음'}
+${learnCtx()}
+[판단 틀] SWOT → 소비자 심리(손실 회피, 사회적 증거, 희소성, 앵커링, 상호성, 권위, 일관성, 현재 편향 중 이 브랜드에 맞는 것) → 마케팅 법칙(포지셔닝·집중·카테고리·대비 등 맞는 것) → 브랜딩 → 경쟁 대응 → 타겟·목적·구매 의도 단계 → 매체 세팅 → 프로모션.
+[규칙] 효능·최상급·근거 없는 수치 카피 금지. 매체 배분은 월 예산 합과 같게 원 단위 정수. 네이버 입찰가는 "제안 범위"까지만. 메타 목표는 인지도/트래픽/참여/잠재 고객/앱 홍보/판매 중 하나. 카피는 메인 30자, 보조 40자 이내.
+JSON만 출력:
+{"summary":"한 문장 진단","brand":{"name":"","industry":"일반식품|건강기능식품|화장품|패션·잡화|생활용품|기타","tone":"","products":"주요 제품 한 줄","ban":["이 업종에서 피할 표현 5~8개"]},
+"swot":{"s":[],"w":[],"o":[],"t":[]},
+"psychology":[{"principle":"","why":"이 브랜드·고객에게 통하는 이유","apply":"광고·상세에 쓰는 구체적 방법"}],
+"laws":[{"law":"","apply":""}],
+"branding":{"positioning":"누구에게, 무엇으로, 왜 다른가 한 문장","promise":"","pillars":["메시지 기둥 3개"]},
+"competitors":[{"name":"","angle":"그들이 광고에서 미는 것","gap":"그들이 못 채우는 것","counter":"우리 대응"}],
+"objective":{"primary":"","kpi":"수치 목표","why":""},
+"personas":[{"name":"","who":"","stage":"인지|고려|구매|재구매","intent":"검색·행동으로 드러나는 의도","trigger":"구매를 미루는 이유와 깨는 방법","message":""}],
+"settings":[{"channel":"메타|네이버|카카오|구글|자사몰","objective":"","monthly":0,"audience":"타겟팅 값(연령·성별·관심사·리타겟·키워드 세트)","creative":"형식·비율·소재 방향","bidding":"입찰·최적화 설정","note":""}],
+"recommend":0,
+"plans":[{"name":"","intent":"","target":"","offer":"","mix":[{"channel":"","amount":0,"why":""}],"headline":"","subcopy":"","cta":"","background":"이미지 배경·장면 60자 이내","ref_query":"","kpi":"","risk":""}],
+"first_week":["이번 주에 할 일 5개 이내, 순서대로"]}
+plans는 의도와 타겟이 서로 다른 프로모션 3개.`;
+  try{const R=await sample.json(prompt,{modelTier:'complex'});if(!R?.swot||!Array.isArray(R.plans))throw new Error('분석 결과를 읽지 못했어요.');
+    R.host=host;R.url=u;R.budget=budget;R.evidence={site:!!E.site,storeAds:E.store?.running_creative_count??null,storeName:E.store?.name||'',comps:E.comps,ads:E.ads.length,query:pre.ad_query||''};R.ads=E.ads.map(a=>({...a,img:E.thumbs[a.id]||''}));R.createdAt=new Date().toISOString();
+    S.research=R;applyResearch(R);step(4,'ok','진단 완료 · 브랜드 설정과 기획안에 반영했어요');
+    if(db)db.collection('research').doc(host.replace(/[^\w.-]/g,'_')).set({...R,ads:R.ads.map(({img,...a})=>a)}).catch(()=>{});
+  }catch(e){step(4,'bad',errMsg(e))}finally{$('dRun').disabled=false}
+}
+function applyResearch(R){
+  const b=R.brand||{};S.brand={...S.brand,name:b.name||S.brand.name,ind:BASE_BAN[b.industry]?b.industry:S.brand.ind,tone:b.tone||S.brand.tone,ban:[...new Set([...S.brand.ban.split(/[,\n]/).map(s=>s.trim()).filter(Boolean),...(b.ban||[])])].join(', '),line:b.products||S.brand.line};
+  fillBrand();if(db)db.collection('profile').doc('brand').set(S.brand).catch(()=>{});
+  S.plans=(R.plans||[]).slice(0,3).map((p,i)=>({...p,rec:i===(+R.recommend||0)}));$('pBudget').value=R.budget||$('pBudget').value;$('pProduct').value=b.products||$('pProduct').value;
+  renderResearch(R);renderPlans();
+}
+const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+function renderResearch(R){
+  const ev=R.evidence||{};
+  $('dOut').innerHTML=`<div class="verdict"><h2>${esc(R.summary)}</h2><p>${esc(R.host)} · 근거: 사이트 본문 ${ev.site?'읽음':'못 읽음'} · 우리 몰 광고 ${ev.storeAds??'수집 안 됨'}${ev.storeAds!=null?'개':''} · 경쟁사 ${(ev.comps||[]).length}곳 · 경쟁 광고 ${ev.ads||0}개 · ${fmtT(R.createdAt)}</p></div>
+  <div class="grid"><div>
+  <div class="sec"><h2>SWOT</h2><div class="body"><div class="swot"><div class="s"><h3>강점</h3><ul>${li(R.swot.s)}</ul></div><div class="w"><h3>약점</h3><ul>${li(R.swot.w)}</ul></div><div class="o"><h3>기회</h3><ul>${li(R.swot.o)}</ul></div><div class="t"><h3>위협</h3><ul>${li(R.swot.t)}</ul></div></div></div></div>
+  <div class="sec"><h2>타겟 · 목적 · 구매 의도</h2><div class="body"><p style="margin-top:0"><b>목적</b> ${esc(R.objective?.primary)} · <b>KPI</b> ${esc(R.objective?.kpi)}<br><span class="note">${esc(R.objective?.why)}</span></p>
+  <div class="tbl"><table><thead><tr><th>타겟</th><th>단계</th><th>의도</th><th>망설임과 해법</th><th>메시지</th></tr></thead><tbody>${(R.personas||[]).map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="note">${esc(p.who)}</span></td><td><span class="tag">${esc(p.stage)}</span></td><td>${esc(p.intent)}</td><td>${esc(p.trigger)}</td><td>${esc(p.message)}</td></tr>`).join('')}</tbody></table></div></div></div>
+  <div class="sec"><h2>매체 세팅 추천 <em>승인 후 각 광고 관리자에 입력하세요</em></h2><div class="body"><div class="tbl"><table><thead><tr><th>매체</th><th>캠페인 목표</th><th>월 예산</th><th>타겟팅</th><th>소재</th><th>입찰·최적화</th></tr></thead><tbody>${(R.settings||[]).map(s=>`<tr><td><b>${esc(s.channel)}</b></td><td>${esc(s.objective)}</td><td class="n">${won(+s.monthly||0)}</td><td>${esc(s.audience)}</td><td>${esc(s.creative)}</td><td>${esc(s.bidding)}${s.note?`<br><span class="note">${esc(s.note)}</span>`:''}</td></tr>`).join('')}</tbody></table></div></div></div>
+  </div><div>
+  <div class="sec"><h2>브랜딩</h2><div class="body"><p style="margin-top:0;font-size:16px"><b>${esc(R.branding?.positioning)}</b></p><p class="note">약속: ${esc(R.branding?.promise)}</p><div class="row">${(R.branding?.pillars||[]).map(p=>`<span class="tag bad">${esc(p)}</span>`).join('')}</div></div></div>
+  <div class="sec"><h2>소비자 심리 · 마케팅 법칙</h2><div class="body"><div class="cards">${(R.psychology||[]).map(p=>`<article><h3>${esc(p.principle)}</h3><p class="note" style="margin:0 0 4px">${esc(p.why)}</p>${esc(p.apply)}</article>`).join('')}${(R.laws||[]).map(l=>`<article><h3>${esc(l.law)}</h3>${esc(l.apply)}</article>`).join('')}</div></div></div>
+  <div class="sec"><h2>경쟁사 리서치</h2><div class="body"><div class="tbl"><table><thead><tr><th>경쟁사</th><th>광고 각도</th><th>빈틈</th><th>우리 대응</th></tr></thead><tbody>${(R.competitors||[]).map(c=>{const e=(ev.comps||[]).find(x=>x.name===c.name);return `<tr><td><b>${esc(c.name)}</b>${e?.found?`<br><span class="note">게재 중 ${esc(e.ads)}개</span>`:''}</td><td>${esc(c.angle)}</td><td>${esc(c.gap)}</td><td>${esc(c.counter)}</td></tr>`}).join('')}</tbody></table></div>
+  ${(R.ads||[]).some(a=>a.img)?`<div class="refs">${R.ads.filter(a=>/^data:image\//.test(a.img)).map(a=>`<div class="ref"><img src="${esc(a.img)}" alt=""><p><b>${esc(a.who)}</b> ${esc(a.txt)}</p></div>`).join('')}</div>`:''}</div></div>
+  <div class="sec"><h2>이번 주 할 일</h2><div class="body"><ol style="margin:0;padding-left:20px">${li(R.first_week)}</ol></div></div>
+  </div></div>
+  <div class="sec"><h2>추천 프로모션 3안 <em>"이 안으로 제작"을 누르면 액션 ID가 생기고 제작 탭으로 넘어가요</em></h2><div class="body" id="dPlans">${planCards()}</div></div>`;
+}
+
+/* ---------- ⑥ 성과 ---------- */
+function parseCSV(t){const rows=[];let row=[],f='',q=false;t=t.replace(/^﻿/,'');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','||c==='\t'){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+const COLS={campaign:[/캠페인\s*이름|캠페인명|^캠페인$|campaign name/i],spend:[/지출\s*금액|총비용|^비용|amount spent|^cost$/i,/지출|비용/],imp:[/^노출(수)?$|impressions/i,/노출(?!.*빈도)/],click:[/링크\s*클릭|^클릭(수)?$|clicks/i,/클릭(?!.*률|.*당)/],rev:[/구매\s*전환값|전환\s*매출|전환\s*가치|purchase.*value|구매액/i],conv:[/^구매$|^구매\s*\(|전환수|^결과$|purchases|conversions/i,/구매(?!.*(값|금액|가치|당|률))|전환(?!.*(값|매출|가치|당|률))/]};
+function pickCol(h,res){for(const re of res){const i=h.findIndex(x=>re.test(String(x).trim()));if(i>=0)return i}return -1}
+const toN=v=>+String(v??'').replace(/[^\d.\-]/g,'')||0;
+async function readFile(f){
+  if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)throw new Error('엑셀을 읽는 도구를 불러오지 못했어요. CSV로 저장해 올려 주세요.');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false})}
+  const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(/\uFFFD/.test(t)){try{t=new TextDecoder('euc-kr').decode(buf)}catch(e){}}return parseCSV(t)}
+async function upload(files){
+  let added=0;const errs=[];
+  for(const f of files){try{const rows=(await readFile(f)).filter(r=>r.some(c=>String(c).trim()));
+    const hi=rows.findIndex(r=>r.some(c=>COLS.campaign[0].test(String(c).trim())));if(hi<0)throw new Error('캠페인 이름 열을 찾지 못했어요');
+    const h=rows[hi].map(String),idx={};for(const k in COLS)idx[k]=pickCol(h,COLS[k]);
+    const src=h.some(x=>/광고 세트|도달|amount spent/i.test(x))?'메타':h.some(x=>/키워드|평균노출순위|총비용/.test(x))?'네이버':'기타';
+    const agg={};for(const r of rows.slice(hi+1)){const c=String(r[idx.campaign]||'').trim();if(!c||/^(합계|총계|total)/i.test(c))continue;const a=agg[c]||(agg[c]={src,campaign:c,spend:0,imp:0,click:0,conv:0,rev:0});for(const k of ['spend','imp','click','conv','rev'])if(idx[k]>=0)a[k]+=toN(r[idx[k]])}
+    for(const a of Object.values(agg)){a.aid=(a.campaign.match(/PR-\d{4}-\d{4}/)||[''])[0];a.file=f.name;a.updatedAt=new Date().toISOString();const id=(src+'_'+a.campaign).replace(/[^\w가-힣.-]/g,'_').slice(0,140);
+      if(db)await db.collection('results').doc(id).set(a);else{S.results=S.results.filter(x=>x.id!==id);S.results.push({id,...a})}added++}
+  }catch(e){errs.push(`${f.name}: ${e.message||e}`)}}
+  renderResults();$('pTable').insertAdjacentHTML('afterbegin',`<div class="box">${added}개 캠페인을 반영했어요.${errs.length?`<br><span style="color:var(--red)">${esc(errs.join(' / '))}</span>`:''}</div>`);
+}
+function renderResults(){
+  const R=[...S.results].sort((a,b)=>b.spend-a.spend),tg=num('pRoas')||300;
+  $('dataSt').textContent=R.length?`캠페인 ${R.length}개`:'없음';
+  if(!R.length){$('pTable').innerHTML='<div class="empty">아직 올린 성과가 없어요.<br>메타 광고 관리자 → 보고서 → 내보내기(CSV), 네이버 검색광고 → 보고서 → 다운로드한 파일을 올려 주세요.</div>';return}
+  const T=R.reduce((t,r)=>{for(const k of ['spend','imp','click','conv','rev'])t[k]+=r[k]||0;return t},{spend:0,imp:0,click:0,conv:0,rev:0});
+  const row=(r,tot)=>{const roas=r.spend?r.rev/r.spend*100:0,v=tot?'':roas>=tg?'<span class="tag ok">위닝</span>':roas<tg*.6?'<span class="tag bad">저조</span>':'<span class="tag warn">보통</span>';
+    return `<tr class="${tot?'tot':''}"><td>${tot?'합계':`<b>${esc(r.campaign)}</b><br><span class="note">${esc(r.src)}${r.aid?` · ${esc(r.aid)}`:' · 액션 미연결'}</span>`}</td><td class="n">${won(r.spend)}</td><td class="n">${(r.imp||0).toLocaleString()}</td><td class="n">${r.imp?(r.click/r.imp*100).toFixed(2)+'%':'—'}</td><td class="n">${(r.conv||0).toLocaleString()}</td><td class="n">${r.conv?won(r.spend/r.conv):'—'}</td><td class="n">${won(r.rev)}</td><td class="n"><b>${r.spend?Math.round(roas)+'%':'—'}</b></td><td>${v}</td></tr>`};
+  $('pTable').innerHTML=`<div class="tbl"><table><thead><tr><th>캠페인</th><th>지출</th><th>노출</th><th>CTR</th><th>전환</th><th>CPA</th><th>매출</th><th>ROAS</th><th>판정</th></tr></thead><tbody>${R.map(r=>row(r)).join('')}${row(T,true)}</tbody></table></div>`;
+}
+async function learn(){
+  if(!sample)return;if(!S.results.length)return $('lnList').innerHTML='<p class="note">먼저 성과 파일을 올려 주세요.</p>';
+  $('lnRun').disabled=true;$('lnList').insertAdjacentHTML('afterbegin','<p class="note" id="lnWait">성과를 분석해 규칙을 찾는 중…</p>');
+  const tg=num('pRoas')||300,acts={};S.gens.forEach(g=>{if(g.aid)(acts[g.aid]=acts[g.aid]||[]).push(g.headline)});
+  try{const r=await sample.json(`광고 성과에서 다음 기획에 쓸 규칙을 뽑는다. ${brandCtx()} 목표 ROAS ${tg}%.
+[캠페인 성과] ${S.results.map(x=>`${x.src}/${x.campaign}${x.aid?`(${x.aid})`:''}: 지출 ${x.spend}, 노출 ${x.imp}, 클릭 ${x.click}, 전환 ${x.conv}, 매출 ${x.rev}`).join(' | ')}
+[액션별 소재 카피] ${Object.entries(acts).map(([k,v])=>`${k}: ${v.join(' / ')}`).join(' | ')||'없음'}
+[이미 있는 학습] ${S.learn.map(l=>l.rule).join(' | ')||'없음'}
+위닝과 저조의 차이를 숫자로 설명할 수 있는 것만 규칙으로 만든다. 이미 있는 학습과 겹치면 빼고, 표본이 적으면 confidence를 낮춘다. JSON만: {"learnings":[{"rule":"다음에 이렇게 한다 (한 문장)","evidence":"근거 수치","scope":"매체|소재|카피|타겟|혜택|예산","confidence":"높음|중간|낮음"}]}`,{modelTier:'default'});
+    const L=(r.learnings||[]).slice(0,6);for(const l of L){const id='ln_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),d={...l,active:true,createdAt:new Date().toISOString()};if(db)await db.collection('learnings').doc(id).set(d);else S.learn.unshift({id,...d})}
+    renderLearn();
+  }catch(e){$('lnList').insertAdjacentHTML('afterbegin',`<p class="note">학습 실패: ${esc(errMsg(e))}</p>`)}finally{$('lnRun').disabled=false;$('lnWait')?.remove()}
+}
+function renderLearn(){$('lnN').textContent=S.learn.length?`${S.learn.filter(l=>l.active!==false).length}/${S.learn.length}개 사용 중`:'';
+  $('lnList').innerHTML=S.learn.map(l=>`<div class="learn${l.active===false?' off':''}"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(l.scope)}</span> <span class="tag ${l.confidence==='높음'?'ok':l.confidence==='낮음'?'':'warn'}">신뢰 ${esc(l.confidence)}</span></span><button class="b sm" data-lnt="${esc(l.id)}">${l.active===false?'켜기':'끄기'}</button></div><p><b>${esc(l.rule)}</b></p><p class="note">${esc(l.evidence)}</p></div>`).join('')||'<p class="note">아직 학습이 없어요.</p>'}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.tab)go(t.dataset.tab);
@@ -462,6 +669,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(t.dataset.check)poll(t.dataset.check,true).catch(err=>status(errMsg(err),true));
   else if(t.id==='rFromMake'){$('rText').value=[$('mHead').value,$('mSub').value,$('mCta').value].filter(Boolean).join('\n')}
   else if(t.id==='rRun')review();
+  else if(t.id==='dRun')diagnose();
+  else if(t.id==='lnRun')learn();
+  else if(t.dataset.lnt){const l=S.learn.find(x=>x.id===t.dataset.lnt);if(l){const v=l.active===false;if(db)db.collection('learnings').doc(l.id).update({active:v}).catch(()=>{});else{l.active=v;renderLearn()}}}
   else if(t.id==='bSave')saveBrand();
   else if(t.id==='dInstall')desktop.install.request().catch(()=>{});
   else if(t.id==='dPerm')desktop.permissions?.manage?.().then(()=>location.reload()).catch(()=>{});
@@ -469,8 +679,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(t.id==='dRecheck')dreamInit();
   else if(t.id==='dLogin'){const p=desktop.pty.spawn(undefined,[],{cols:120,rows:30});$('logSec').hidden=false;log('\n[로그인] 브라우저가 열리면 Dreamina 계정으로 로그인해 주세요.\n');p.onData(d=>log(d.replace(/\x1b\[[0-9;?]*[A-Za-z]/g,'')));p.write(`& "${S.dream.bin}" auth login; exit\r`);p.onExit(()=>dreamInit())}
 });
-document.addEventListener('input',e=>{const t=e.target;if(/^m[A-Z]/.test(t.id)||t.id==='refUrl')invalidate();if(t.closest('#t-event .two'))calc()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='pRoas')renderResults();if(/^m[A-Z]/.test(t.id)||t.id==='refUrl')invalidate();if(t.closest('#t-event .two'))calc()});
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='pFile'&&t.files.length){upload([...t.files]);t.value=''}
   if(t.id==='sBrand')loadShots();if(t.id==='libF')renderLib();if(t.id==='ckType')renderChecks();
   if(t.dataset.ck!=null){const key=(S.aid||'공통')+'|'+$('ckType').value;S.checks[key]={...(S.checks[key]||{}),[t.dataset.ck]:t.checked};if(db)db.collection('checks').doc(key.replace(/\//g,'_')).set({v:S.checks[key]}).catch(()=>{});renderChecks()}
   const th=(f,l)=>`<figure><img src="${URL.createObjectURL(f)}" alt="${esc(l)}"><figcaption>${esc(l)}</figcaption></figure>`;
@@ -484,13 +695,16 @@ async function saveBrand(){S.brand={name:$('bName').value.trim()||'우리 브랜
 /* ---------- boot ---------- */
 (()=>{const d=new Date(),e=new Date(d);e.setDate(d.getDate()+13);$('pFrom').value=today();$('pTo').value=`${e.getFullYear()}-${z(e.getMonth()+1)}-${z(e.getDate())}`})();
 try{const b=JSON.parse(localStorage.getItem('brand')||'null');if(b)S.brand=b}catch(e){}
-renderCh();fillBrand();renderEngine();renderGens();calc();renderChecks();
+renderCh();fillBrand();renderEngine();renderGens();calc();renderChecks();renderResults();renderLearn();
 (async()=>{
   [mcp,db,assets,sample,desktop]=await Promise.all(['mcp','db','assets','sample','desktop'].map(n=>window.claude?.use?.(n)??null));
   status(sample?'브리프를 넣고 기획안을 받아 보세요':'claude.ai에서 열면 AI 기획·생성이 켜져요',!sample);
   if(db){
     db.collection('profile').doc('brand').onSnapshot(s=>{const v=s.data?.();if(v){S.brand={...S.brand,...v};fillBrand();renderDict()}},()=>{});
     db.collection('gens').orderBy('createdAt','desc').limit(100).onSnapshot(s=>{S.gens=s.docs.map(d=>({id:d.id,...d.data()}));renderGens();if(S.tab==='lib')renderLib();S.gens.filter(g=>g.engine!=='dreamina'&&['queued','materializing'].includes(g.status)).forEach(g=>poll(g.id))},()=>{});
+    db.collection('learnings').orderBy('createdAt','desc').limit(50).onSnapshot(s=>{S.learn=s.docs.map(d=>({id:d.id,...d.data()}));renderLearn()},()=>{});
+    db.collection('results').onSnapshot(s=>{S.results=s.docs.map(d=>({id:d.id,...d.data()}));renderResults()},()=>{});
+    db.collection('research').orderBy('createdAt','desc').limit(1).get().then(s=>{const d=s.docs[0];if(d&&!S.research){S.research=d.data();$('dUrl').value=S.research.url||'';S.plans=(S.research.plans||[]).slice(0,3).map((p,i)=>({...p,rec:i===(+S.research.recommend||0)}));renderResearch(S.research);renderPlans()}}).catch(()=>{});
     db.collection('checks').onSnapshot(s=>{s.docs.forEach(d=>S.checks[d.id]=d.data().v||{});renderChecks()},()=>{});
   }
   snipitInit();dreamInit().catch(()=>{$('dreamSt').textContent='확인 실패'});
