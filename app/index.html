@@ -1,0 +1,499 @@
+<title>프로모션 광고 스튜디오</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for marketers, shown to colleagues
+   IDEA an ad agency job ticket: one action ID travels plan → make → check → event → library
+   PICTURE the proof rail: finished ads from both engines stacked large beside the order form
+   COLOUR white ground, ink, signal red #e8412c leads promotions, blue for the primary action, green for passed checks
+   TYPE IBM Plex Sans KR 700 + 400
+   LAYOUT laptop: header + tab bar, form (60%) | sticky proof rail (40%); phone: tabs scroll, form then rail, sticky action bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111213);--sf:light-dark(#f6f5f2,#1a1b1d);--card:light-dark(#ffffff,#1d1e21);--ink:light-dark(#16171a,#f1f0ec);--mute:light-dark(#686a70,#a2a4aa);--line:light-dark(#e3e2de,#34363a);--red:light-dark(#e8412c,#ff6b57);--redT:light-dark(#fde9e5,#3b1a15);--blue:light-dark(#2f5bff,#6f8cff);--ok:light-dark(#1f7a4a,#5cc98d);--okT:light-dark(#e3f4ea,#173326);--warn:light-dark(#9a6a00,#f0b429);--warnT:light-dark(#fdf3d6,#3a2c0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:18px max(4vw,16px,env(safe-area-inset-right,0px)) 120px max(4vw,16px,env(safe-area-inset-left,0px))}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:12px}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h1 small{display:block;font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:6px}
+.engines{display:flex;flex-wrap:wrap;gap:8px}
+.eng{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mute);background:var(--card)}
+.eng b{color:var(--ink);font-variant-numeric:tabular-nums}
+nav{display:flex;gap:4px;overflow-x:auto;margin:14px 0 18px;border-bottom:1px solid var(--line)}
+nav button{font:600 15px "IBM Plex Sans KR",system-ui,sans-serif;border:0;background:none;color:var(--mute);padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+nav .aid{margin-left:auto;align-self:center;font-size:13px;color:var(--mute);white-space:nowrap;padding:0 4px}
+nav .aid b{color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+.sec>h2{font-size:17px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.sec>h2 em{font-style:normal;font-size:13px;font-weight:400;color:var(--mute)}
+.body{padding:16px 18px}
+.f{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px 14px;align-items:start;margin-bottom:12px}
+.f>span{font-size:14px;color:var(--mute);padding-top:9px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px}
+.two label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input,select,textarea{font:16px "IBM Plex Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:600 14px "IBM Plex Sans KR",system-ui,sans-serif;border:0;background:var(--card);color:var(--mute);padding:9px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.ratios{display:flex;flex-wrap:wrap;gap:6px}
+.ratios button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.ratios button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.b{font:600 15px "IBM Plex Sans KR",system-ui,sans-serif;padding:10px 16px;border-radius:9px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.b.pri{background:var(--blue);border-color:var(--blue);color:#fff}.b.dark{background:var(--ink);color:var(--card)}.b.red{background:var(--red);border-color:var(--red);color:#fff}
+.b.sm{min-height:32px;padding:4px 10px;font-size:13px}.b:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--sf);color:var(--mute);white-space:nowrap}
+.tag.ok{background:var(--okT);color:var(--ok)}.tag.bad{background:var(--redT);color:var(--red)}.tag.warn{background:var(--warnT);color:var(--warn)}
+.alert{padding:10px 14px;border-radius:8px;background:var(--redT);color:var(--red);margin:10px 0;font-size:14px}
+.box{background:var(--sf);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:12px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.plan.rec{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.plan h3{margin:0;font-size:16px;line-height:1.3}
+.plan dl{margin:0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 8px;font-size:13px}
+.plan dt{color:var(--mute)}.plan dd{margin:0}
+.mix{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:4px 0}
+.mix i{display:block;height:100%}
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}
+.ref{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.ref[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.ref img,.ref .ph{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:grid;place-items:center;background:var(--sf);font-size:12px;color:var(--mute)}
+.ref p{margin:4px 0 0;font-size:12px;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs figure{margin:0;width:80px;text-align:center;font-size:11px;color:var(--mute)}
+.thumbs img{width:80px;height:80px;object-fit:contain;background:var(--sf);border-radius:8px;border:1px solid var(--line)}
+pre{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;overflow:auto;max-height:220px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+code{overflow-wrap:anywhere}
+.rail{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.rail h2{font-size:17px;margin:4px 0 12px}.rail h2 em{font-style:normal;color:var(--mute);font-weight:400;font-size:14px}
+.gen{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.gen .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:13px;color:var(--mute)}
+.pv{margin:10px auto;background:var(--sf);border-radius:10px;overflow:hidden;display:grid;place-items:center;max-width:320px}
+.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pv span{font-size:13px;color:var(--mute);padding:14px;text-align:center}
+.gen h3{font-size:15px;margin:0 0 2px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.check{list-style:none;margin:0;padding:0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.check li:last-child{border:0}
+.check input{width:20px;height:20px;margin-top:2px;flex:none}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(11.5em,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi span{font-size:13px;color:var(--mute)}.kpi b{display:block;font-size:clamp(20px,2.1vw,26px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi.bad b{color:var(--red)}.kpi.ok b{color:var(--ok)}
+.issues li{margin:4px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px max(4vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));z-index:5}
+.bar .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.bar .st{margin-right:auto;font-size:14px;color:var(--mute)}
+.empty{padding:24px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:1000px){.grid,.calc{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none}}
+@media(max-width:600px){.f{grid-template-columns:minmax(0,1fr)}.f>span{padding-top:0}nav .aid{display:none}}
+</style>
+
+<div class="wrap">
+<header><h1>프로모션 광고 스튜디오<small>예산과 기간만 넣으면 기획안 → 광고 소재 → 검수 → 행사 손익까지. 만들기는 AI, 승인은 마케터.</small></h1>
+<div class="engines"><span class="eng">Snipit <b id="snipitSt">확인 중</b></span><span class="eng">Dreamina <b id="dreamSt">확인 중</b></span></div></header>
+<nav role="tablist" id="tabs"><button data-tab="plan" aria-selected="true">① 기획</button><button data-tab="make" aria-selected="false">② 제작</button><button data-tab="review" aria-selected="false">③ 검수</button><button data-tab="event" aria-selected="false">④ 행사·손익</button><button data-tab="lib" aria-selected="false">⑤ 라이브러리</button><button data-tab="brand" aria-selected="false">브랜드 설정</button><span class="aid">액션 ID <b id="aid">—</b></span></nav>
+
+<!-- ① 기획 -->
+<section id="t-plan">
+<div class="sec"><h2>프로모션 브리프 <em>AI가 의도·타겟이 다른 기획안 3개를 만들어요</em></h2><div class="body">
+<div class="two">
+<label>상품·프로모션 대상<input id="pProduct" value="겨울 한정 선물 세트"></label>
+<label>총 예산 (원)<input id="pBudget" inputmode="numeric" value="3000000"></label>
+<label>시작일<input id="pFrom" type="date"></label>
+<label>종료일<input id="pTo" type="date"></label>
+<label>목표<select id="pGoal"><option>매출(전환)</option><option>신규 고객 확보</option><option>브랜드 인지도</option><option>재구매 유도</option><option>재고 소진</option></select></label>
+<label>혜택(선택)<input id="pOffer" placeholder="예: 20% 할인 + 무료배송"></label>
+</div>
+<div class="f" style="margin-top:12px"><span>운영 매체</span><div class="row" id="pCh"></div></div>
+<div class="f"><span>추가 맥락</span><textarea id="pCtx" placeholder="예: 작년 같은 시즌 ROAS 320%, 30~40대 여성 구매 비중 높음, 경쟁사가 1+1 진행 중"></textarea></div>
+<div class="row"><button class="b red" id="genPlans">기획안 3개 받기</button><span class="note" id="planNote">Claude가 브랜드 설정(톤·금지 표현)을 반영해 기획해요.</span></div>
+</div></div>
+<div id="plans"></div>
+</section>
+
+<!-- ② 제작 -->
+<section id="t-make" hidden><div class="grid"><div>
+<div class="sec"><h2>생성 엔진 <span class="seg" id="engSeg"><button data-eng="snipit" aria-pressed="true">Snipit · 클라우드</button><button data-eng="dreamina" aria-pressed="false">Dreamina · 내 PC</button></span></h2><div class="body">
+<p class="note" id="engDesc" style="margin:0"></p>
+<div class="row" id="snipitBrandRow" style="margin-top:10px"><span class="note" style="width:7em">Snipit 브랜드</span><select id="sBrand" style="flex:1;max-width:340px"><option value="">불러오는 중…</option></select></div>
+<div id="dreamPanel" hidden></div>
+</div></div>
+<div class="sec"><h2>제작 주문서</h2><div class="body">
+<div class="f"><span>비율</span><div class="ratios" id="ratios"></div></div>
+<div class="f"><span>타겟</span><input id="mAud" maxlength="200" value="연말 선물을 고르는 30~40대 직장인"></div>
+<div class="f"><span>메인 카피</span><input id="mHead" maxlength="50" value="올겨울, 마음을 담은 한정 선물 세트"></div>
+<div class="f"><span>추가 카피</span><input id="mSub" maxlength="100" value="12월 한정 · 전 세트 무료배송"></div>
+<div class="f"><span>CTA</span><input id="mCta" maxlength="40" value="지금 선물하기"></div>
+<div class="f"><span>배경·장면</span><textarea id="mBg" maxlength="120">따뜻한 크림색 배경, 부드러운 창가 자연광, 리본과 겨울 소품</textarea></div>
+<div class="f"><span>추가 지침</span><textarea id="mInst">제품 패키지·라벨·모양·색은 원본 그대로 유지
+효능·최상급 표현과 다른 브랜드 로고·문구는 넣지 않기</textarea></div>
+</div></div>
+<div class="sec" id="refSec"><h2>레퍼런스 <em id="refState">구도와 제품·문구 자리를 정하는 틀</em></h2><div class="body">
+<div id="refSnipit">
+<div class="row"><input id="refQ" placeholder="경쟁 광고 검색어 (예: 연말 선물 세트)" style="flex:1"><select id="refPf" style="width:auto"><option value="meta_library">Meta 광고</option><option value="instagram">Instagram</option><option value="">전체</option></select><button class="b sm dark" id="refSearch">검색 · 1크레딧</button></div>
+<div class="refs" id="refList"></div>
+<div class="f" style="margin-top:12px"><span>직접 입력</span><input id="refUrl" placeholder="https://…jpg 이미지 주소 또는 cnt_ 소재 ID"></div>
+<div class="f"><span>제품컷</span><div><div class="row" id="shotPick"></div><p class="note">Snipit 브랜드에 등록한 누끼가 레퍼런스의 제품 자리에 큰 자리부터 들어가요.</p></div></div>
+</div>
+<div id="refDream" hidden>
+<div class="f"><span>레퍼런스</span><div><input type="file" id="dRef" accept="image/*"><div class="thumbs" id="dRefTh"></div></div></div>
+<div class="f"><span>제품 누끼</span><div><input type="file" id="dProd" accept="image/*" multiple><div class="thumbs" id="dProdTh"></div></div></div>
+<div class="f"><span>장수</span><select id="dCount" style="max-width:8em"><option>1</option><option selected>2</option><option>4</option></select></div>
+</div>
+</div></div>
+<div id="err"></div>
+<div class="box" id="brief" hidden></div>
+<div class="sec" id="logSec" hidden><h2>Dreamina 실행 기록</h2><div class="body"><pre id="log"></pre></div></div>
+</div>
+<aside class="rail"><h2>이번 액션의 소재 <em id="genCount"></em></h2><div id="gens"></div></aside>
+</div></section>
+
+<!-- ③ 검수 -->
+<section id="t-review" hidden><div class="grid"><div>
+<div class="sec"><h2>카피 검수 <em>금지 표현 사전 + AI 2차 검토</em></h2><div class="body">
+<textarea id="rText" style="min-height:140px"></textarea>
+<div class="row" style="margin-top:10px"><button class="b sm" id="rFromMake">제작 주문서 카피 불러오기</button><button class="b dark" id="rRun">검수하기</button></div>
+<div id="rOut"></div>
+</div></div></div>
+<aside><div class="sec"><h2>검수 기준</h2><div class="body"><p class="note" style="margin-top:0">브랜드 설정의 금지 표현과 업종 기본 사전으로 1차 차단하고, AI가 과장·오인·비교 표현을 2차로 짚어요. 자동 점검이며 법률 자문이 아니에요.</p><div id="rDict"></div></div></div></aside>
+</div></section>
+
+<!-- ④ 행사·손익 -->
+<section id="t-event" hidden>
+<div class="sec"><h2>혜택 손익 계산 <em>할인이 마진을 깎지 않는지 먼저 봐요</em></h2><div class="body"><div class="calc"><div class="two">
+<label>판매가 (원)<input id="eP" inputmode="numeric" value="49000"></label>
+<label>원가·공급가 (원)<input id="eC" inputmode="numeric" value="21000"></label>
+<label>할인율 (%)<input id="eD" inputmode="decimal" value="20"></label>
+<label>쿠폰 (원/건)<input id="eK" inputmode="numeric" value="0"></label>
+<label>사은품 원가 (원/건)<input id="eG" inputmode="numeric" value="1500"></label>
+<label>배송비 부담 (원/건)<input id="eS" inputmode="numeric" value="3000"></label>
+<label>채널 수수료 (%)<input id="eF" inputmode="decimal" value="5.5"></label>
+<label>광고·고정비 (원)<input id="eA" inputmode="numeric" value="3000000"></label>
+<label>판매가 하한 (원)<input id="eMin" inputmode="numeric" value="36000"></label>
+<label>목표 판매량 (개)<input id="eQ" inputmode="numeric" value="400"></label>
+</div><div><div class="res" id="eRes"></div><div class="box" id="eNote"></div></div></div></div></div>
+<div class="sec"><h2>준비 체크리스트 <em id="ckState"></em></h2><div class="body">
+<div class="row" style="margin-bottom:8px"><select id="ckType" style="max-width:16em"><option>자사몰 프로모션</option><option>플랫폼 기획전</option><option>신제품 론칭</option><option>리뷰·체험단 이벤트</option></select><span class="note">유형을 바꾸면 템플릿이 바뀌어요. 체크는 액션 ID별로 저장돼요.</span></div>
+<ul class="check" id="ck"></ul></div></div>
+</section>
+
+<!-- ⑤ 라이브러리 -->
+<section id="t-lib" hidden>
+<div class="row" style="margin-bottom:12px"><select id="libF" style="max-width:20em"><option value="">모든 액션</option></select><span class="note" id="libN"></span></div>
+<div class="lib" id="lib"></div>
+</section>
+
+<!-- 브랜드 설정 -->
+<section id="t-brand" hidden><div class="sec"><h2>브랜드 프로필 <em>모든 AI 결과에 자동 반영돼요</em></h2><div class="body">
+<div class="two">
+<label>브랜드 이름<input id="bName" value="우리 브랜드"></label>
+<label>업종<select id="bInd"><option>일반식품</option><option>건강기능식품</option><option>화장품</option><option>패션·잡화</option><option>생활용품</option><option>기타</option></select></label>
+<label>톤 앤 매너<input id="bTone" value="따뜻하고 신뢰감 있는, 과장 없는"></label>
+</div>
+<div class="f" style="margin-top:12px"><span>금지 표현</span><textarea id="bBan" placeholder="쉼표나 줄바꿈으로 구분">최고, 최초, 100%, 완치, 무조건</textarea></div>
+<div class="f"><span>제품 라인</span><textarea id="bLine" placeholder="예: 선물 세트 A 49,000원 / 미니 3종 19,000원"></textarea></div>
+<div class="row"><button class="b dark" id="bSave">저장</button><span class="note" id="bNote"></span></div>
+</div></div></section>
+</div>
+<div class="bar"><div class="in"><span class="st" id="status">연결 중…</span><button class="b dark" id="prep" hidden>생성 준비</button><button class="b pri" id="run" hidden>생성</button></div></div>
+
+<script>
+{
+const SV='snipit';
+const CH=['메타','네이버','카카오','자사몰','쿠팡','유튜브'];
+const CHC={메타:'#2f5bff',네이버:'#1fae5b',카카오:'#e3b500',자사몰:'#e8412c',쿠팡:'#8a4dd6',유튜브:'#c0362c'};
+const RATIOS=['1:1','4:5','9:16','3:4','1.91:1','16:9'];
+const BASE_BAN={일반식품:['치료','예방','완치','면역력 강화','다이어트','특효'],건강기능식품:['치료','완치','특효','부작용 없는','즉효','의사 추천'],화장품:['주름 제거','재생','치료','아토피','여드름 치료','의약품'],'패션·잡화':['명품 동일','정품 보장'],생활용품:['살균 100%','무독성'],기타:[]};
+const CK={'자사몰 프로모션':['기획안 승인·액션 ID 발급','혜택 손익 검증 (판매가 하한 확인)','상세페이지·배너 소재 제작','쿠폰·할인 등록','알림톡·마케팅 메시지 발송 예약','광고 세팅 (UTM 포함)','재고 확인','결과 리포트 일정 잡기'],'플랫폼 기획전':['기획전 신청 마감 확인','플랫폼 MD와 금액·수수료 사전 협의','기획전 전용 가격 등록','썸네일·배너 소재 제작','재고 확보','광고 세팅','후속 리뷰 이벤트 준비'],'신제품 론칭':['론칭 메시지·카피 확정','티저·본편 소재 제작','상세페이지 오픈','체험단·인플루언서 섭외','PR 배포','광고 세팅','초기 리뷰 확보 이벤트'],'리뷰·체험단 이벤트':['모집 공고·조건 확정','표시광고(협찬 표기) 안내','제품 발송','리뷰 수집·검수','우수 리뷰 소재 재활용','결과 리포트']};
+const S={tab:'plan',eng:'snipit',ratio:'4:5',ch:['메타','네이버','자사몰'],plans:[],aid:'',brand:{name:'우리 브랜드',ind:'일반식품',tone:'따뜻하고 신뢰감 있는, 과장 없는',ban:'최고, 최초, 100%, 완치, 무조건',line:''},sBrands:[],shots:[],picks:[],refs:[],ref:'',prepared:null,gens:[],checks:{},busy:false,dream:{ok:false,home:'',bin:'dreamina-canvas',skill:'',help:'',out:'',ref:null,prods:[]}};
+let mcp=null,db=null,assets=null,sample=null,desktop=null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=id=>+String($(id).value).replace(/[^\d.\-]/g,'')||0;
+const won=n=>(Math.round(n)).toLocaleString('ko-KR')+'원';
+const z=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const fmtT=s=>{const d=new Date(s);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const status=(t,bad)=>{const s=$('status');s.textContent=t;s.style.color=bad?'var(--red)':'var(--mute)'};
+const showErr=t=>{$('err').innerHTML=t?`<div class="alert">${esc(t)}</div>`:''};
+const payload=r=>{if(r&&typeof r.payload==='object'&&r.payload)return r.payload;const t=(r?.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');try{return JSON.parse(t)}catch(e){return {text:t}}};
+const call=async(tool,args)=>payload(await mcp.callTool(SV,tool,args,{cache:false}));
+const errMsg=e=>{const c=e?.code,m=String(e?.message||e||'');
+  if(c==='server_not_connected')return 'Snipit 커넥터가 연결돼 있지 않아요. claude.ai 설정 → 커넥터에서 연결해 주세요.';
+  if(c==='needs_reauth')return 'Snipit 연결이 만료됐어요. 커넥터를 다시 연결해 주세요.';
+  if(c==='not_in_manifest'||c==='approval_required'||c==='not_granted')return '이 페이지에서 사용을 허용해야 해요. 다시 누르면 허용 여부를 물어요.';
+  if(c==='rate_limited')return '호출이 잠시 막혔어요. 1분 뒤 다시 시도해 주세요.';
+  if(/402|CREDIT_LIMIT/.test(m))return '오늘 남은 Snipit 크레딧이 부족해요. 한국 시간 자정에 다시 채워져요.';
+  if(/409|CONFLICT/.test(m))return '준비한 지 30분이 지나 만료됐어요. 생성 준비를 다시 눌러 주세요.';
+  if(/422/.test(m))return '설정을 확인해 주세요: '+m.replace(/^.*?422/,'').slice(0,300);
+  return (c?c+': ':'')+m.slice(0,300)};
+const banList=()=>[...new Set([...S.brand.ban.split(/[,\n]/).map(s=>s.trim()).filter(Boolean),...(BASE_BAN[S.brand.ind]||[])])];
+const brandCtx=()=>`브랜드: ${S.brand.name} / 업종: ${S.brand.ind} / 톤: ${S.brand.tone} / 금지 표현: ${banList().join(', ')}${S.brand.line?` / 제품 라인: ${S.brand.line}`:''}`;
+const newAid=()=>{const d=new Date();return `PR-${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`};
+function setAid(a){S.aid=a;$('aid').textContent=a||'—';renderGens();renderChecks()}
+
+/* ---------- tabs ---------- */
+function go(t){S.tab=t;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['plan','make','review','event','lib','brand'].forEach(k=>$('t-'+k).hidden=k!==t);$('prep').hidden=t!=='make';$('run').hidden=t!=='make'||!S.prepared;if(t==='lib')renderLib();if(t==='review')renderDict();if(t==='make')renderEngine()}
+
+/* ---------- ① 기획 ---------- */
+function renderCh(){$('pCh').innerHTML=CH.map(c=>`<button class="b sm${S.ch.includes(c)?' dark':''}" data-ch="${c}" aria-pressed="${S.ch.includes(c)}">${c}</button>`).join('')}
+async function genPlans(){
+  if(!sample){$('planNote').textContent='이 화면에서는 Claude를 부를 수 없어요. claude.ai에서 열어 주세요.';return}
+  const budget=num('pBudget');if(!budget)return $('planNote').textContent='예산을 넣어 주세요.';
+  $('genPlans').disabled=true;$('planNote').textContent='기획안을 짜는 중… (20~40초)';
+  const prompt=`너는 한국 D2C 퍼포먼스 마케팅 기획자다. 아래 브리프로 의도와 타겟이 서로 다른 프로모션 기획안 3개를 만들고 하나를 추천한다.
+${brandCtx()}
+상품: ${$('pProduct').value} / 예산: ${budget}원 / 기간: ${$('pFrom').value} ~ ${$('pTo').value} / 목표: ${$('pGoal').value} / 혜택: ${$('pOffer').value||'미정(제안해 줘)'} / 운영 매체: ${S.ch.join(', ')}
+추가 맥락: ${$('pCtx').value||'없음'}
+규칙: 금지 표현을 카피에 쓰지 않는다. 효능·최상급·근거 없는 수치를 쓰지 않는다. 매체 배분은 운영 매체 안에서만, 금액 합이 예산과 같게 원 단위 정수로. 메인 카피 30자 이내, 보조 카피 40자 이내. ref_query는 Meta 광고 라이브러리에서 구도 레퍼런스를 찾을 한국어 검색어 2~4단어.
+JSON만 출력: {"recommend":0,"plans":[{"name":"","intent":"","target":"","offer":"","mix":[{"channel":"","amount":0,"why":""}],"headline":"","subcopy":"","cta":"","background":"이미지 배경·장면 묘사 60자 이내","ref_query":"","kpi":"목표 지표와 수치","risk":""}]}`;
+  try{const r=await sample.json(prompt,{modelTier:'default'});
+    if(!Array.isArray(r?.plans)||!r.plans.length)throw new Error('기획안을 읽지 못했어요.');
+    S.plans=r.plans.slice(0,3).map((p,i)=>({...p,rec:i===(+r.recommend||0)}));renderPlans();$('planNote').textContent='하나를 골라 제작으로 넘기세요. 수정 요청은 브리프를 고쳐 다시 받으면 돼요.';
+  }catch(e){$('planNote').textContent='기획안 생성 실패: '+errMsg(e)}finally{$('genPlans').disabled=false}
+}
+function renderPlans(){
+  $('plans').innerHTML=S.plans.length?`<div class="plans">${S.plans.map((p,i)=>{const mix=(p.mix||[]).filter(m=>+m.amount>0),tot=mix.reduce((a,m)=>a+ +m.amount,0)||1;
+  return `<article class="plan${p.rec?' rec':''}"><div class="row" style="justify-content:space-between"><span class="tag${p.rec?' bad':''}">${p.rec?'AI 추천':'안 '+(i+1)}</span><span class="note">${esc(p.kpi)}</span></div><h3>${esc(p.name)}</h3><p class="note" style="margin:0">${esc(p.intent)}</p>
+  <div class="mix">${mix.map(m=>`<i title="${esc(m.channel)}" style="width:${(+m.amount/tot*100).toFixed(1)}%;background:${CHC[m.channel]||'var(--mute)'}"></i>`).join('')}</div>
+  <dl>${mix.map(m=>`<dt>${esc(m.channel)}</dt><dd><b>${won(+m.amount)}</b> · ${esc(m.why)}</dd>`).join('')}<dt>타겟</dt><dd>${esc(p.target)}</dd><dt>혜택</dt><dd>${esc(p.offer)}</dd><dt>카피</dt><dd><b>${esc(p.headline)}</b><br>${esc(p.subcopy)} · ${esc(p.cta)}</dd><dt>리스크</dt><dd>${esc(p.risk)}</dd></dl>
+  <button class="b pri sm" data-use="${i}" style="margin-top:auto">이 안으로 제작 →</button></article>`}).join('')}</div>`:'';
+}
+function usePlan(i){const p=S.plans[i];if(!p)return;setAid(newAid());
+  $('mAud').value=p.target||'';$('mHead').value=(p.headline||'').slice(0,50);$('mSub').value=(p.subcopy||'').slice(0,100);$('mCta').value=(p.cta||'').slice(0,40);$('mBg').value=(p.background||'').slice(0,120);$('refQ').value=p.ref_query||'';
+  if(db)db.collection('actions').doc(S.aid).set({aid:S.aid,name:p.name,plan:p,product:$('pProduct').value,budget:num('pBudget'),from:$('pFrom').value,to:$('pTo').value,createdAt:new Date().toISOString()}).catch(()=>{});
+  invalidate();go('make');status(`액션 ${S.aid} 생성 · 레퍼런스를 고르고 생성 준비를 눌러 주세요`)}
+
+/* ---------- ② 제작: 공통 ---------- */
+function renderEngine(){
+  document.querySelectorAll('#engSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.eng===S.eng));
+  const sn=S.eng==='snipit';$('refSnipit').hidden=!sn;$('refDream').hidden=sn;$('snipitBrandRow').hidden=!sn;$('dreamPanel').hidden=sn;$('logSec').hidden=sn;
+  $('engDesc').textContent=sn?'경쟁 광고를 레퍼런스로 골라 그 구도에 우리 제품컷과 카피를 넣어요. 생성에 성공했을 때만 Snipit 크레딧이 차감돼요.':'Claude가 Dreamina 스킬 문서를 읽고 명령을 짜면, 이 PC의 Dreamina CLI가 실행해요. Claude 데스크톱 앱에 설치한 앱에서만 돌아요.';
+  $('prep').textContent=sn?'생성 준비 · 0크레딧':'Dreamina 명령 만들기';
+  $('ratios').innerHTML=RATIOS.filter(r=>sn||r!=='1.91:1').map(r=>`<button data-r="${r}" aria-pressed="${r===S.ratio}">${r}</button>`).join('');
+  $('shotPick').innerHTML=S.shots.length?S.shots.map((s,j)=>`<button class="b sm${S.picks.includes(s.asset_ref)?' dark':''}" data-shot="${esc(s.asset_ref)}">제품컷 ${j+1} · ${esc(s.width)}×${esc(s.height)}</button>`).join(''):'<span class="note">이 브랜드에 등록된 제품컷이 없어요</span>';
+  if(!sn)renderDream();
+}
+function preCheck(){const txt=[$('mHead').value,$('mSub').value,$('mCta').value].join(' ');const hit=banList().filter(w=>txt.includes(w));return hit}
+function invalidate(){if(S.prepared){S.prepared=null;$('run').hidden=true;$('brief').hidden=true}}
+function renderGens(){
+  const list=S.gens.filter(g=>!S.aid||g.aid===S.aid);
+  $('genCount').textContent=list.length?list.length+'개':'';
+  $('gens').innerHTML=list.map(genCard).join('')||'<div class="empty">아직 만든 소재가 없어요.<br>기획안을 고르거나 주문서를 채우고 생성 준비를 눌러 주세요.</div>';
+}
+const ST={succeeded:'완료',failed:'실패',queued:'생성 중',materializing:'생성 중'};
+const genCard=g=>`<article class="gen"><div class="meta"><span><span class="tag">${g.engine==='dreamina'?'Dreamina':'Snipit'}</span> ${esc(g.aid||'')} · ${fmtT(g.createdAt)}</span><span class="tag ${g.status==='succeeded'?'ok':g.status==='failed'?'bad':''}">${esc(ST[g.status]||g.status)}</span></div>
+<div class="pv" style="aspect-ratio:${esc((g.ratio||'4:5').replace(':','/'))}">${g.img?`<img src="${esc(g.img)}" alt="${esc(g.headline)}">`:`<span>${g.status==='failed'?esc(g.failure||'생성 실패'):g.status==='succeeded'?'미리보기 없음 · 내려받기로 확인':'만드는 중이에요. 보통 1~3분 걸려요.'}</span>`}</div>
+<h3>${esc(g.headline)}</h3><p class="note" style="margin:0 0 8px">${esc(g.sub||'')}${g.charged?` · ${esc(g.charged)}크레딧`:''}</p>
+<div class="row">${/^https:\/\//.test(g.download||'')?`<a class="b sm dark" href="${esc(g.download)}">내려받기</a>`:''}${g.engine!=='dreamina'&&g.status!=='succeeded'&&g.status!=='failed'?`<button class="b sm" data-check="${esc(g.id)}">상태 확인</button>`:''}</div></article>`;
+function renderLib(){
+  const aids=[...new Set(S.gens.map(g=>g.aid).filter(Boolean))];const cur=$('libF').value;
+  $('libF').innerHTML='<option value="">모든 액션</option>'+aids.map(a=>`<option${a===cur?' selected':''}>${esc(a)}</option>`).join('');
+  const list=S.gens.filter(g=>!cur||g.aid===cur);$('libN').textContent=`소재 ${list.length}개 · 액션 ${aids.length}개`;
+  $('lib').innerHTML=list.map(genCard).join('')||'<div class="empty">라이브러리가 비어 있어요. 제작 탭에서 만든 소재가 여기 쌓여요.</div>';
+}
+async function saveImgBlob(blob){if(!assets)return '';try{return (await assets.upload(blob)).url}catch(e){return ''}}
+
+/* ---------- ② 제작: Snipit ---------- */
+async function snipitInit(){
+  if(!mcp){$('snipitSt').textContent='claude.ai에서만';return}
+  try{const d=(await call('list_my_brands',{})).data||{};S.sBrands=(d.brands||[]).filter(b=>!b.locked);
+    $('sBrand').innerHTML=S.sBrands.map(b=>`<option value="${esc(b.my_brand_id)}">${esc(b.name)}</option>`).join('')||'<option value="">등록한 브랜드가 없어요</option>';
+    if(S.sBrands.length)await loadShots();refreshCredit();
+  }catch(e){$('snipitSt').textContent='연결 필요';showErr(errMsg(e))}
+}
+async function loadShots(){try{const d=(await call('get_my_brand',{my_brand_id:$('sBrand').value})).data||{};S.shots=d.assets?.product_shots||[];S.picks=[];renderEngine()}catch(e){showErr(errMsg(e))}}
+async function refreshCredit(){try{const u=(await call('get_usage',{})).data?.credit;if(u)$('snipitSt').textContent=`${u.used} / ${u.limit??'무제한'} 크레딧`}catch(e){}}
+async function searchRefs(){
+  const q=$('refQ').value.trim();if(!q)return showErr('검색어를 넣어 주세요.');if(!mcp)return showErr('Snipit은 claude.ai에서 열었을 때만 쓸 수 있어요.');
+  showErr('');$('refSearch').disabled=true;$('refList').innerHTML='<p class="note">검색 중…</p>';
+  try{const args={query:q,images:8,country:'kr'};if($('refPf').value)args.platform=$('refPf').value;
+    const r=await mcp.callTool(SV,'search_creatives',args,{cache:false});const p=payload(r);
+    const thumbs={};let last='';for(const c of (r.content||[])){if(c.type==='text'){const m=c.text.match(/cnt_[A-Za-z0-9]+/g);if(m)last=m[m.length-1]}else if(c.type==='image'&&c.data&&last){thumbs[last]=`data:${c.mimeType||'image/jpeg'};base64,${c.data}`}}
+    const d=p.data||p;const arr=Array.isArray(d)?d:(d.creatives||d.items||d.results||Object.values(d).find(Array.isArray)||[]);
+    S.refs=arr.filter(x=>x&&/^cnt_/.test(x.creative_id||'')).slice(0,12).map(x=>({id:x.creative_id,img:thumbs[x.creative_id]||'',who:x.brand?.name||x.brand_name||x.account?.name||x.username||'',txt:x.title||x.text||x.caption||x.ad?.body||''}));
+    renderRefs();refreshCredit();
+  }catch(e){$('refList').innerHTML='';showErr(errMsg(e))}finally{$('refSearch').disabled=false}
+}
+function renderRefs(){$('refList').innerHTML=S.refs.map(r=>`<button class="ref" data-ref="${esc(r.id)}" aria-pressed="${S.ref===r.id}">${/^data:image\//.test(r.img)?`<img src="${esc(r.img)}" alt="">`:'<span class="ph">미리보기 없음</span>'}<p><b>${esc(r.who)}</b> ${esc(r.txt)}</p></button>`).join('')||'<p class="note">결과가 없어요. 검색어를 바꿔 보세요.</p>';
+  $('refState').textContent=S.ref?'선택됨: '+S.ref:'구도와 제품·문구 자리를 정하는 틀'}
+function refArgs(){const v=($('refUrl').value.trim()||S.ref);if(!v)return {};if(/^cnt_/.test(v))return {reference_creative_id:v};if(/^https:\/\//.test(v))return {reference_image_url:v};return null}
+async function snipitPrepare(){
+  const r=refArgs();if(r===null)return showErr('레퍼런스는 https 이미지 주소나 cnt_ 소재 ID여야 해요.');
+  if(!$('sBrand').value)return showErr('Snipit에 등록한 브랜드가 필요해요.');
+  const args={my_brand_id:$('sBrand').value,target_audience:$('mAud').value.trim()||'일반 고객',target_country:'KR',headline:$('mHead').value.trim(),background:$('mBg').value.trim().slice(0,120),aspect_ratio:S.ratio,subcopy:[$('mSub').value.trim()].filter(Boolean),user_instructions:[...$('mInst').value.split('\n').map(s=>s.trim()).filter(Boolean),`브랜드 톤: ${S.brand.tone}`],...r};
+  if($('mCta').value.trim())args.cta=$('mCta').value.trim();if(S.picks.length)args.product_shots=S.picks;
+  busy(true,'제작안 준비 중… (레퍼런스 분석에 수십 초 걸릴 수 있어요)');
+  try{const d=(await call('prepare_image_generation',args)).data||{},b=d.brief||{};
+    S.prepared={id:d.generation_id,credits:d.estimated_credits,model:d.model?.display_name||'',args};
+    $('brief').hidden=false;$('brief').innerHTML=`<b>제작안</b> · ${esc(S.prepared.model)} · ${esc(b.width_px)}×${esc(b.height_px)} · 제품컷 ${esc((b.product_shots||[]).length)}/${esc(b.reference_product_slots??'-')}자리 · 로고 ${b.includes_logo?'포함':'없음'}<br>메인 카피: ${esc(b.headline)}${(b.subcopy||[]).length?`<br>추가 카피: ${esc(b.subcopy.join(' / '))}`:''}<br><span class="note">${fmtT(d.expires_at)}까지 유효 · 예상 ${esc(d.estimated_credits)}크레딧, 생성에 성공했을 때만 차감</span>`;
+    $('run').hidden=false;$('run').textContent=`승인하고 생성 · ${d.estimated_credits}크레딧`;status('제작안을 확인하고 승인해 주세요');
+  }catch(e){showErr(errMsg(e));status('준비 실패',true)}finally{busy(false)}
+}
+async function snipitRun(){
+  const P=S.prepared;if(!P)return;busy(true,'생성 시작 중…');
+  try{await call('run_image_generation',{generation_id:P.id});
+    const g={engine:'snipit',aid:S.aid,status:'queued',model:P.model,ratio:P.args.aspect_ratio,headline:P.args.headline,sub:(P.args.subcopy||[]).join(' · '),createdAt:new Date().toISOString()};
+    await saveGen(P.id,g);S.prepared=null;$('run').hidden=true;$('brief').hidden=true;status('만드는 중이에요. 오른쪽에서 확인할 수 있어요.');poll(P.id);
+  }catch(e){showErr(errMsg(e));status('생성 실패',true)}finally{busy(false)}
+}
+async function saveGen(id,g){if(db)await db.collection('gens').doc(id).set(g);else{S.gens.unshift({id,...g});renderGens()}}
+async function updGen(id,p){if(db)await db.collection('gens').doc(id).update(p);else{Object.assign(S.gens.find(x=>x.id===id)||{},p);renderGens()}}
+const polling=new Set();
+async function poll(id,once){
+  if(polling.has(id)||!mcp)return;polling.add(id);
+  try{for(let n=0;n<(once?1:30);n++){
+    if(!once)await new Promise(r=>setTimeout(r,n?12000:8000));
+    let r;try{r=await mcp.callTool(SV,'get_image_generation',{generation_id:id,images:1},{cache:false})}catch(e){if(once)throw e;continue}
+    const d=payload(r).data||{};
+    if(d.status==='succeeded'){let img='';const blk=(r.content||[]).find(x=>x.type==='image'&&x.data);
+      if(blk){const bin=atob(blk.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);img=await saveImgBlob(new Blob([u],{type:blk.mimeType||'image/png'}))}
+      await updGen(id,{status:'succeeded',download:d.download_url||'',charged:d.charged_credits??null,img});refreshCredit();return}
+    if(d.status==='failed'){await updGen(id,{status:'failed',failure:[d.failure_message,(d.retry_suggestions||[]).join(' / ')].filter(Boolean).join(' — ')});return}
+    if(d.status&&d.status!==S.gens.find(g=>g.id===id)?.status)await updGen(id,{status:d.status});
+  }}finally{polling.delete(id)}
+}
+
+/* ---------- ② 제작: Dreamina ---------- */
+const J=(...p)=>p.join('\\').replace(/\\\\+/g,'\\');
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`};
+const log=t=>{const l=$('log');l.textContent+=t;l.scrollTop=l.scrollHeight};
+async function dreamInit(){
+  if(!desktop?.fs){const st=await desktop?.install?.state?.().catch(()=>'unavailable');S.dream.installState=st||'unavailable';$('dreamSt').textContent=st==='available'?'앱 설치 필요':st==='installed'?'설치된 앱에서 사용':'데스크톱 앱 전용';return}
+  try{const info=await desktop.os.info();S.dream.home=info.homedir}catch(e){$('dreamSt').textContent='PC 권한 필요';S.dream.perm=false;return}
+  S.dream.out=J(S.dream.home,'Documents','프로모션스튜디오');await desktop.fs.mkdir(S.dream.out,{recursive:true}).catch(()=>{});
+  let ver='';for(const c of ['dreamina-canvas',J(S.dream.home,'bin','dreamina-canvas.exe')]){try{const r=await desktop.childProcess.exec(`"${c}" version`,{timeout:20000});if(r.code===0){S.dream.bin=c;ver=(r.stdout||r.stderr).trim().split('\n')[0];break}}catch(e){}}
+  for(const p of [J(S.dream.home,'.agents','skills','dreamina-canvas-cli','SKILL.md'),J(S.dream.home,'.dreamina_cli','dreamina','SKILL.md')]){try{S.dream.skill=await desktop.fs.readFile(p,'utf8');break}catch(e){}}
+  if(ver){try{const r=await desktop.childProcess.exec(`"${S.dream.bin}" --help`,{timeout:20000});S.dream.help=(r.stdout+r.stderr).slice(0,6000)}catch(e){}}
+  S.dream.ok=!!ver;S.dream.ver=ver;$('dreamSt').textContent=ver?'연결됨':'CLI 없음';if(S.eng==='dreamina')renderDream();
+}
+function renderDream(){
+  const D=S.dream,p=$('dreamPanel');
+  if(!desktop?.fs){p.innerHTML=`<div class="box">${D.installState==='available'?'Dreamina는 내 PC에서 실행돼서 <b>Claude 데스크톱 앱에 이 페이지를 앱으로 설치</b>해야 해요.<div class="row" style="margin-top:8px"><button class="b pri sm" id="dInstall">앱으로 설치</button></div>':D.installState==='installed'?'이미 설치돼 있어요. 시작 메뉴나 Claude 데스크톱 앱의 앱 목록에서 <b>프로모션 광고 스튜디오</b>를 열어 주세요.':'Dreamina 엔진은 Windows·Mac의 Claude 데스크톱 앱에서 설치한 앱에서만 작동해요. 브라우저에서는 Snipit 엔진을 써 주세요.'}</div>`;return}
+  if(D.perm===false){p.innerHTML='<div class="box">Dreamina 실행과 결과 저장을 위해 PC 접근 권한이 필요해요.<div class="row" style="margin-top:8px"><button class="b pri sm" id="dPerm">권한 설정 열기</button></div></div>';return}
+  p.innerHTML=`<div class="row" style="margin-top:10px"><span class="tag ${D.ok?'ok':'bad'}">${D.ok?'CLI '+esc(D.ver):'CLI 없음'}</span><span class="tag ${D.skill?'ok':'warn'}">스킬 문서 ${D.skill?'읽음':'없음'}</span><button class="b sm dark" id="dLogin">Dreamina 로그인</button><button class="b sm" id="dOpen">결과 폴더 열기</button><button class="b sm" id="dRecheck">다시 확인</button></div>`;
+}
+async function saveFile(file,dir,name){const b=new Uint8Array(await file.arrayBuffer());const ext=(file.name.split('.').pop()||'png').toLowerCase();const p=J(dir,`${name}.${ext}`);await desktop.fs.writeFile(p,b);return p}
+const GEN_WORDS=/text2|image2|img2|2image|2video|generat|edit|submit|create|upscale|inpaint|outpaint|remix|video|draw|render/i;
+async function dreamPlan(){
+  const D=S.dream;if(!desktop?.fs||!D.ok)return showErr('Dreamina CLI를 쓸 수 없어요. 위 안내를 확인해 주세요.');if(!sample)return showErr('이 앱에서 Claude를 쓸 수 없어요.');
+  if(!D.ref&&!D.prods.length)return showErr('레퍼런스나 제품 이미지를 하나 이상 골라 주세요.');
+  busy(true,'Claude가 Dreamina 명령을 짜는 중… (30초 안팎)');
+  try{const job=J(D.out,(S.aid||'NOID')+'_'+stamp());await desktop.fs.mkdir(job,{recursive:true});
+    const refPath=D.ref?await saveFile(D.ref,job,'reference'):'';const prodPaths=[];for(const [i,f] of D.prods.entries())prodPaths.push(await saveFile(f,job,'product_'+(i+1)));
+    const prompt=`너는 Dreamina CLI 운영자다. 아래 스킬 문서와 --help만 근거로 CLI 인자 배열을 만든다. 문서에 없는 명령·플래그는 쓰지 않는다. 셸 문법·파이프 금지, 실행 파일 이름 제외.
+[작업 폴더] ${job} — 결과 이미지는 이 폴더로 내려받게 한다.
+[요청] ${brandCtx()}
+- 광고 이미지 · 비율 ${S.ratio} · 장수 ${$('dCount').value}
+- 레퍼런스: ${refPath||'없음'} (구도만 참고, 다른 브랜드 로고·문구 금지)
+- 제품 이미지: ${prodPaths.join(' , ')||'없음'} (모양·라벨·색 그대로 유지)
+- 타겟: ${$('mAud').value} / 장면: ${$('mBg').value}
+- 메인 카피: ${$('mHead').value||'없음'} / 보조: ${$('mSub').value} / CTA: ${$('mCta').value}
+- 지침: ${$('mInst').value}
+[스킬 문서]
+${D.skill.slice(0,14000)}
+[--help]
+${D.help}
+프롬프트 문장은 영어로, 한국어 카피는 원문 그대로. JSON만 출력: {"steps":[{"args":["..."],"why":"한국어 한 줄"}],"credit_note":"예상 크레딧과 근거, 없으면 '문서에 없음'","warn":""}`;
+    const p=await sample.json(prompt,{modelTier:'complex'});
+    if(!Array.isArray(p?.steps)||!p.steps.length||p.steps.some(s=>!Array.isArray(s.args)||!s.args.length||s.args.some(a=>typeof a!=='string')))throw new Error('형식이 맞지 않는 명령이 나왔어요.');
+    S.prepared={dream:true,job,steps:p.steps};
+    $('brief').hidden=false;$('brief').innerHTML=`<b>실행할 명령 ${p.steps.length}단계</b>${p.steps.map((s,i)=>`<code style="display:block;margin:6px 0">${i+1}. ${esc(D.bin)} ${esc(s.args.map(a=>/\s/.test(a)?`"${a}"`:a).join(' '))}</code><span class="note">${esc(s.why)}</span>`).join('')}<p class="note"><b>예상 크레딧</b>: ${esc(p.credit_note)}${p.warn?'<br>주의: '+esc(p.warn):''}</p>`;
+    $('run').hidden=false;$('run').textContent='승인하고 실행 (Dreamina 크레딧)';status('명령을 확인하고 승인해 주세요');
+  }catch(e){showErr('명령 만들기 실패: '+errMsg(e))}finally{busy(false)}
+}
+function runProc(args,cwd){return new Promise(res=>{log(`\n$ ${S.dream.bin} ${args.join(' ')}\n`);const p=desktop.childProcess.spawn(S.dream.bin,args,{cwd});p.stdout.on('data',c=>log(c));p.stderr.on('data',c=>log(c));p.on('error',e=>{log('\n[실행 오류] '+e.message+'\n');res(-1)});p.on('exit',c=>{log(`\n[종료 코드 ${c}]\n`);res(c)})})}
+async function dreamRun(){
+  const P=S.prepared;if(!P?.dream)return;busy(true,'Dreamina 실행 중…');$('run').hidden=true;$('brief').hidden=true;S.prepared=null;
+  let ok=true;for(const s of P.steps){if(await runProc(s.args,P.job)!==0){ok=false;log('\n이 단계에서 멈췄어요.\n');break}}
+  const files=(await desktop.fs.readdir(P.job).catch(()=>[])).filter(f=>f.isFile&&/\.(png|jpe?g|webp)$/i.test(f.name)&&!/^(reference|product_\d+)\./i.test(f.name));
+  for(const f of files){const path=J(P.job,f.name);let img='';try{const b64=await desktop.fs.readFile(path,'base64');const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ext=f.name.split('.').pop().toLowerCase().replace('jpg','jpeg');img=await saveImgBlob(new Blob([u],{type:'image/'+ext}))||`data:image/${ext};base64,${b64}`}catch(e){}
+    await saveGen('dr_'+stamp()+'_'+f.name.replace(/\W/g,''),{engine:'dreamina',aid:S.aid,status:'succeeded',ratio:S.ratio,headline:$('mHead').value,sub:$('mSub').value,img,path,createdAt:new Date().toISOString()}).catch(()=>{})}
+  busy(false);status(files.length?`Dreamina 소재 ${files.length}장 완료`:ok?'결과 이미지를 찾지 못했어요. 결과 폴더를 확인해 주세요.':'실행이 중간에 멈췄어요. 실행 기록을 확인해 주세요.',!files.length);
+}
+function busy(on,t){S.busy=on;['prep','run','genPlans','refSearch'].forEach(i=>$(i)&&($(i).disabled=on));if(t)status(t)}
+
+/* ---------- ③ 검수 ---------- */
+function renderDict(){$('rDict').innerHTML=`<p style="margin:0 0 6px"><b>${esc(S.brand.ind)}</b> · ${banList().length}개</p><div class="row">${banList().map(w=>`<span class="tag bad">${esc(w)}</span>`).join('')}</div>`}
+async function review(){
+  const t=$('rText').value.trim();if(!t)return;const hits=banList().filter(w=>t.includes(w));
+  $('rOut').innerHTML=`<div class="box">${hits.length?`<span class="tag bad">⛔ 차단</span> 금지 표현 ${hits.map(h=>`<b>${esc(h)}</b>`).join(', ')}`:'<span class="tag ok">1차 통과</span> 금지 표현 없음'}<div id="rAi" class="note" style="margin-top:8px">${sample?'AI 2차 검토 중…':'AI 검토는 claude.ai에서 열었을 때만 돼요.'}</div></div>`;
+  if(!sample)return;
+  try{const r=await sample.json(`한국 광고 표시·광고 기준으로 아래 광고 카피를 점검한다. ${brandCtx()}
+과장·최상급·효능·근거 없는 수치·비교·오인 소지·협찬 미표기를 찾는다. 법률 자문이 아닌 자동 기초 점검이다.
+카피:\n${t}\nJSON만 출력: {"verdict":"통과|수정 권장|차단","issues":[{"text":"문제 문구","why":"이유","fix":"고친 문구"}],"rewrite":"전체를 고친 버전"}`,{modelTier:'default'});
+    const v=r.verdict||'';$('rAi').innerHTML=`<span class="tag ${/차단/.test(v)?'bad':/수정/.test(v)?'warn':'ok'}">AI ${esc(v)}</span><ul class="issues">${(r.issues||[]).map(i=>`<li><b>${esc(i.text)}</b> · ${esc(i.why)}<br>→ ${esc(i.fix)}</li>`).join('')}</ul>${r.rewrite?`<p style="color:var(--ink)"><b>수정안</b><br>${esc(r.rewrite)}</p>`:''}`;
+  }catch(e){$('rAi').textContent='AI 검토 실패: '+errMsg(e)}
+}
+
+/* ---------- ④ 행사·손익 ---------- */
+function calc(){
+  const P=num('eP'),C=num('eC'),D=num('eD'),K=num('eK'),G=num('eG'),Sh=num('eS'),F=num('eF'),A=num('eA'),Min=num('eMin'),Q=num('eQ');
+  const sell=P*(1-D/100)-K,fee=sell*F/100,unit=sell-C-G-Sh-fee,margin=sell>0?unit/sell*100:0,be=unit>0?Math.ceil(A/unit):Infinity,profit=unit*Q-A,under=Min&&sell<Min;
+  $('eRes').innerHTML=[['실판매가',won(sell),under?'bad':''],['개당 이익',won(unit),unit<=0?'bad':'ok'],['이익률',margin.toFixed(1)+'%',margin<10?'bad':''],['손익분기',isFinite(be)?be.toLocaleString('ko-KR')+'개':'불가',isFinite(be)&&be<=Q?'ok':'bad'],[`목표 ${Q.toLocaleString('ko-KR')}개 손익`,won(profit),profit<0?'bad':'ok'],['필요 ROAS',isFinite(be)&&A?Math.round(sell*be/A*100)+'%':'—','']].map(([l,v,c])=>`<div class="kpi ${c}"><span>${l}</span><b>${v}</b></div>`).join('');
+  $('eNote').innerHTML=under?`<span class="tag bad">판매가 하한 위반</span> 실판매가가 하한 ${won(Min)}보다 낮아요. 할인율을 ${Math.max(0,Math.floor((1-(Min+K)/P)*100))}% 이하로 낮추세요.`:unit<=0?'<span class="tag bad">역마진</span> 팔수록 손해예요. 할인·사은품·배송비 부담을 줄이세요.':`<span class="tag ok">진행 가능</span> 광고·고정비 ${won(A)}를 ${isFinite(be)?be.toLocaleString('ko-KR'):'-'}개에서 회수해요.`;
+}
+function renderChecks(){const t=$('ckType').value,items=CK[t]||[],key=(S.aid||'공통')+'|'+t,c=S.checks[key]||{};
+  $('ck').innerHTML=items.map((it,i)=>`<li><input type="checkbox" id="ck${i}" data-ck="${i}"${c[i]?' checked':''}><label for="ck${i}">${esc(it)}</label></li>`).join('');
+  $('ckState').textContent=`${S.aid||'공통'} · ${Object.values(c).filter(Boolean).length}/${items.length} 완료`}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab)go(t.dataset.tab);
+  else if(t.dataset.ch){S.ch=S.ch.includes(t.dataset.ch)?S.ch.filter(c=>c!==t.dataset.ch):[...S.ch,t.dataset.ch];renderCh()}
+  else if(t.id==='genPlans')genPlans();else if(t.dataset.use)usePlan(+t.dataset.use);
+  else if(t.dataset.eng){S.eng=t.dataset.eng;invalidate();showErr('');renderEngine()}
+  else if(t.dataset.r){S.ratio=t.dataset.r;invalidate();renderEngine()}
+  else if(t.dataset.shot){const a=t.dataset.shot;S.picks=S.picks.includes(a)?S.picks.filter(x=>x!==a):[...S.picks,a].slice(0,4);invalidate();renderEngine()}
+  else if(t.id==='refSearch')searchRefs();
+  else if(t.dataset.ref){S.ref=S.ref===t.dataset.ref?'':t.dataset.ref;$('refUrl').value='';invalidate();renderRefs()}
+  else if(t.id==='prep'){showErr('');const hit=preCheck();if(hit.length)return showErr('금지 표현이 있어요: '+hit.join(', ')+' — 검수 탭에서 고쳐 주세요.');if(!S.aid)setAid(newAid());S.eng==='snipit'?snipitPrepare():dreamPlan()}
+  else if(t.id==='run'){S.prepared?.dream?dreamRun():snipitRun()}
+  else if(t.dataset.check)poll(t.dataset.check,true).catch(err=>status(errMsg(err),true));
+  else if(t.id==='rFromMake'){$('rText').value=[$('mHead').value,$('mSub').value,$('mCta').value].filter(Boolean).join('\n')}
+  else if(t.id==='rRun')review();
+  else if(t.id==='bSave')saveBrand();
+  else if(t.id==='dInstall')desktop.install.request().catch(()=>{});
+  else if(t.id==='dPerm')desktop.permissions?.manage?.().then(()=>location.reload()).catch(()=>{});
+  else if(t.id==='dOpen')desktop.shell.openPath(S.dream.out).catch(()=>{});
+  else if(t.id==='dRecheck')dreamInit();
+  else if(t.id==='dLogin'){const p=desktop.pty.spawn(undefined,[],{cols:120,rows:30});$('logSec').hidden=false;log('\n[로그인] 브라우저가 열리면 Dreamina 계정으로 로그인해 주세요.\n');p.onData(d=>log(d.replace(/\x1b\[[0-9;?]*[A-Za-z]/g,'')));p.write(`& "${S.dream.bin}" auth login; exit\r`);p.onExit(()=>dreamInit())}
+});
+document.addEventListener('input',e=>{const t=e.target;if(/^m[A-Z]/.test(t.id)||t.id==='refUrl')invalidate();if(t.closest('#t-event .two'))calc()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='sBrand')loadShots();if(t.id==='libF')renderLib();if(t.id==='ckType')renderChecks();
+  if(t.dataset.ck!=null){const key=(S.aid||'공통')+'|'+$('ckType').value;S.checks[key]={...(S.checks[key]||{}),[t.dataset.ck]:t.checked};if(db)db.collection('checks').doc(key.replace(/\//g,'_')).set({v:S.checks[key]}).catch(()=>{});renderChecks()}
+  const th=(f,l)=>`<figure><img src="${URL.createObjectURL(f)}" alt="${esc(l)}"><figcaption>${esc(l)}</figcaption></figure>`;
+  if(t.id==='dRef'){S.dream.ref=t.files[0]||null;$('dRefTh').innerHTML=S.dream.ref?th(S.dream.ref,'레퍼런스'):'';invalidate()}
+  if(t.id==='dProd'){S.dream.prods=[...t.files];$('dProdTh').innerHTML=S.dream.prods.map((f,i)=>th(f,'제품 '+(i+1))).join('');invalidate()}
+});
+function fillBrand(){$('bName').value=S.brand.name;$('bInd').value=S.brand.ind;$('bTone').value=S.brand.tone;$('bBan').value=S.brand.ban;$('bLine').value=S.brand.line}
+async function saveBrand(){S.brand={name:$('bName').value.trim()||'우리 브랜드',ind:$('bInd').value,tone:$('bTone').value.trim(),ban:$('bBan').value,line:$('bLine').value.trim()};
+  try{if(db)await db.collection('profile').doc('brand').set(S.brand);else localStorage.setItem('brand',JSON.stringify(S.brand));$('bNote').textContent='저장했어요. 다음 AI 결과부터 반영돼요.'}catch(e){$('bNote').textContent='저장 실패: '+errMsg(e)}}
+
+/* ---------- boot ---------- */
+(()=>{const d=new Date(),e=new Date(d);e.setDate(d.getDate()+13);$('pFrom').value=today();$('pTo').value=`${e.getFullYear()}-${z(e.getMonth()+1)}-${z(e.getDate())}`})();
+try{const b=JSON.parse(localStorage.getItem('brand')||'null');if(b)S.brand=b}catch(e){}
+renderCh();fillBrand();renderEngine();renderGens();calc();renderChecks();
+(async()=>{
+  [mcp,db,assets,sample,desktop]=await Promise.all(['mcp','db','assets','sample','desktop'].map(n=>window.claude?.use?.(n)??null));
+  status(sample?'브리프를 넣고 기획안을 받아 보세요':'claude.ai에서 열면 AI 기획·생성이 켜져요',!sample);
+  if(db){
+    db.collection('profile').doc('brand').onSnapshot(s=>{const v=s.data?.();if(v){S.brand={...S.brand,...v};fillBrand();renderDict()}},()=>{});
+    db.collection('gens').orderBy('createdAt','desc').limit(100).onSnapshot(s=>{S.gens=s.docs.map(d=>({id:d.id,...d.data()}));renderGens();if(S.tab==='lib')renderLib();S.gens.filter(g=>g.engine!=='dreamina'&&['queued','materializing'].includes(g.status)).forEach(g=>poll(g.id))},()=>{});
+    db.collection('checks').onSnapshot(s=>{s.docs.forEach(d=>S.checks[d.id]=d.data().v||{});renderChecks()},()=>{});
+  }
+  snipitInit();dreamInit().catch(()=>{$('dreamSt').textContent='확인 실패'});
+})();
+}
+</script>
