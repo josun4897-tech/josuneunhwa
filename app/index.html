@@ -314,7 +314,8 @@ const RATIOS=['1:1','4:5','9:16','3:4','1.91:1','16:9'];
 const BASE_BAN={일반식품:['치료','예방','완치','면역력 강화','다이어트','특효'],건강기능식품:['치료','완치','특효','부작용 없는','즉효','의사 추천'],화장품:['주름 제거','재생','치료','아토피','여드름 치료','의약품'],'패션·잡화':['명품 동일','정품 보장'],생활용품:['살균 100%','무독성'],기타:[]};
 const CK={'자사몰 프로모션':['기획안 승인·액션 ID 발급','혜택 손익 검증 (판매가 하한 확인)','상세페이지·배너 소재 제작','쿠폰·할인 등록','알림톡·마케팅 메시지 발송 예약','광고 세팅 (UTM 포함)','재고 확인','결과 리포트 일정 잡기'],'플랫폼 기획전':['기획전 신청 마감 확인','플랫폼 MD와 금액·수수료 사전 협의','기획전 전용 가격 등록','썸네일·배너 소재 제작','재고 확보','광고 세팅','후속 리뷰 이벤트 준비'],'신제품 론칭':['론칭 메시지·카피 확정','티저·본편 소재 제작','상세페이지 오픈','체험단·인플루언서 섭외','PR 배포','광고 세팅','초기 리뷰 확보 이벤트'],'리뷰·체험단 이벤트':['모집 공고·조건 확정','표시광고(협찬 표기) 안내','제품 발송','리뷰 수집·검수','우수 리뷰 소재 재활용','결과 리포트']};
 const S={learn:[],results:[],research:null,tab:'diag',eng:'snipit',ratio:'4:5',ch:['메타','네이버','자사몰'],plans:[],aid:'',brand:{name:'우리 브랜드',ind:'일반식품',tone:'따뜻하고 신뢰감 있는, 과장 없는',ban:'최고, 최초, 100%, 완치, 무조건',line:''},sBrands:[],shots:[],picks:[],refs:[],ref:'',prepared:null,gens:[],checks:{},busy:false,dream:{ok:false,home:'',bin:'dreamina-canvas',skill:'',help:'',out:'',ref:null,prods:[]}};
-let mcp=null,db=null,assets=null,sample=null,desktop=null;
+let mcp=null,db=null,assets=null,sample=null,desktop=null,perms=null;
+const READS=new Set(['list_my_brands','get_my_brand','get_usage','search_stores','list_store_products','list_store_brands','search_brands','search_creatives','get_image_generation']);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=id=>+String($(id).value).replace(/[^\d.\-]/g,'')||0;
@@ -325,8 +326,16 @@ const fmtT=s=>{const d=new Date(s);return isNaN(d)?'':`${d.getMonth()+1}/${d.get
 const status=(t,bad)=>{const s=$('status');s.textContent=t;s.style.color=bad?'var(--red)':'var(--mute)'};
 const showErr=t=>{$('err').innerHTML=t?`<div class="alert">${para(t)}</div>`:''};
 const payload=r=>{if(r&&typeof r.payload==='object'&&r.payload)return r.payload;const t=(r?.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');try{return JSON.parse(t)}catch(e){return {text:t}}};
-const call=async(tool,args)=>payload(await mcp.callTool(SV,tool,args,{cache:false}));
+const call=async(tool,args)=>{try{return payload(await mcp.callTool(SV,tool,args,{cache:false}))}catch(e){
+  /* 허용 창이 막 뜨지 못한 경우(retryable)는 읽기 호출만 한 번 다시 시도 */
+  if(e?.retryable&&READS.has(tool)){await new Promise(r=>setTimeout(r,(e.retryAfterMs||1500)+Math.random()*500));return payload(await mcp.callTool(SV,tool,args,{cache:false}))}throw e}};
+/* 스니핏 허용 확인: 버튼을 누른 순간에만 묻는다 */
+async function askSnipit(extra=[]){if(!mcp)return false;if(!perms)return true;const st=await perms.request(['mcp:'+SV,...extra]);S.perm=st;const v=st['mcp:'+SV];if(v==='denied'||v==='unavailable'){$('snipitSt').textContent='허용 꺼짐';return false}if(!S.sBrands.length)await snipitInit();return true}
+const permBtn='<button class="b sm" data-perm="1">권한 설정 열기</button>';
 const errMsg=e=>{const c=e?.code,m=String(e?.message||e||'');
+  if(c==='upstream_error'&&e?.retryable||c==='consent_required')return '스니핏 사용 허용이 확인되지 않았어요. "권한 설정 열기"에서 스니핏을 켠 뒤 다시 눌러 주세요.';
+  if(c==='server_unavailable')return '스니핏 서버가 잠시 응답하지 않아요. 잠시 뒤 다시 시도해 주세요.';
+  if(c==='blocked_by_policy')return '조직 정책으로 이 기능을 쓸 수 없어요.';
   if(c==='server_not_connected')return 'Snipit 커넥터가 연결돼 있지 않아요. claude.ai 설정 → 커넥터에서 연결해 주세요.';
   if(c==='needs_reauth')return 'Snipit 연결이 만료됐어요. 커넥터를 다시 연결해 주세요.';
   if(c==='not_in_manifest'||c==='approval_required'||c==='not_granted')return '이 페이지에서 사용을 허용해야 해요. 다시 누르면 허용 여부를 물어요.';
@@ -563,23 +572,31 @@ async function diagnose(){
   let u=$('dUrl').value.trim();if(!u)return $('dNote').textContent='쇼핑몰 주소를 넣어 주세요.';if(!/^https?:\/\//i.test(u))u='https://'+u;
   let host;try{host=new URL(u).hostname.replace(/^www\./,'')}catch(e){return $('dNote').textContent='주소 형식을 확인해 주세요.'}
   if(!sample)return $('dNote').textContent='AI 분석은 claude.ai에서 열었을 때만 돼요.';
+  $('dRun').disabled=true;$('dNote').textContent='스니핏·AI 사용 허용을 확인하는 중…';
+  let snOK=false;try{snOK=await askSnipit(['sample'])}catch(e){}
+  if(S.perm?.sample==='denied'){$('dRun').disabled=false;$('dNote').innerHTML='AI 사용이 꺼져 있어요. 켜야 진단할 수 있어요. '+permBtn;return}
+  $('dNote').innerHTML=snOK?'무료 조회 위주 · 경쟁 광고 검색에 1크레딧 · 2~3분':'스니핏 없이 진행해요. 광고 데이터를 쓰려면 스니핏을 켜 주세요. '+permBtn;
+  const path=(()=>{try{return new URL(u).pathname.split('/').filter(Boolean)[0]||''}catch(e){return ''}})();
+  const MARKET=/(^|\.)(naver\.com|coupang\.com|11st\.co\.kr|gmarket\.co\.kr|auction\.co\.kr|kakao\.com|ssg\.com|musinsa\.com|oliveyoung\.co\.kr|29cm\.co\.kr|kurly\.com)$/i;
+  const market=MARKET.test(host)&&!!path;
   const budget=num('dBudget');$('dRun').disabled=true;$('dOut').innerHTML='';
   $('dSteps').innerHTML=STEPS.map(s=>`<li><b>대기</b><span>${esc(s)}</span></li>`).join('');
   const E={site:'',store:null,products:[],coBrands:[],comps:[],ads:[],thumbs:{}};
   // 1 사이트 읽기 (데스크톱 앱의 브라우저가 있을 때)
   step(0,'run','사이트 읽는 중…');
-  try{await mcp.callTool('host:claude_browser','navigate',{url:u});const r=await mcp.callTool('host:claude_browser','get_page_text',{});E.site=textOf(r).replace(/\s+/g,' ').slice(0,9000);step(0,E.site?'ok':'skip',E.site?`사이트 본문 ${E.site.length.toLocaleString()}자 읽음`:'본문이 비어 있어요')}
+  if(!desktop?.fs){step(0,'skip','Claude 데스크톱 앱(PC)에서 열면 사이트 본문까지 읽어요 · 이번엔 광고 데이터로 진단')}
+  else try{await mcp.callTool('host:claude_browser','navigate',{url:u});const r=await mcp.callTool('host:claude_browser','get_page_text',{});E.site=textOf(r).replace(/\s+/g,' ').slice(0,9000);step(0,E.site?'ok':'skip',E.site?`사이트 본문 ${E.site.length.toLocaleString()}자 읽음`:'본문이 비어 있어요')}
   catch(e){step(0,'skip','Claude 데스크톱 앱에서 열면 사이트 본문까지 읽어요 · 이번엔 광고 데이터로 진단')}
   // 2 우리 몰
   step(1,'run');
-  if(mcp){try{const st=arr(await call('search_stores',{query:host}));E.store=st.find(s=>String(s.domain||'').replace(/^www\./,'')===host)||null;
+  if(snOK){try{const st=arr(await call('search_stores',{query:market?u:host}));E.store=market?(st.find(s=>String(s.homepage_url||'').includes('/'+path))||null):(st.find(s=>String(s.domain||'').replace(/^www\./,'')===host)||null);
     if(E.store){E.products=arr(await call('list_store_products',{store_id:E.store.store_id})).map(p=>p.title).filter(Boolean).slice(0,15);
       if(E.store.brand_count>1)E.coBrands=arr(await call('list_store_brands',{store_id:E.store.store_id})).slice(0,12).map(b=>({name:b.account?.account_name,ads:b.running_creative_count}));
       step(1,'ok',`${E.store.name}: 게재 중 광고 ${E.store.running_creative_count}개 · 광고 상품 ${E.store.product_count}개`)}
-    else step(1,'skip','Snipit에 아직 수집되지 않은 몰이에요 · 신규 광고주로 진단')}catch(e){step(1,'bad',errMsg(e))}}else step(1,'skip','Snipit은 claude.ai에서만 연결돼요');
+    else step(1,'skip',market?`${host}은 여러 브랜드가 함께 쓰는 몰이라 스토어(${path}) 단위 데이터가 없어요 · 브랜드 이름으로 조사해요`:'스니핏에 아직 수집되지 않은 몰이에요 · 신규 광고주로 진단')}catch(e){step(1,'bad',errMsg(e))}}else step(1,'skip',mcp?'스니핏 허용이 꺼져 있어 건너뜀':'스니핏은 claude.ai에서만 연결돼요');
   // 3 경쟁사 후보 (AI 1차)
   step(2,'run','카테고리와 경쟁사를 추정하는 중…');let pre={};
-  try{pre=await sample.json(`쇼핑몰 ${host}의 업종과 경쟁 브랜드를 추정한다. 자료가 부족하면 도메인과 소개로 합리적으로 추정하되 확실하지 않으면 confidence를 낮게 둔다.
+  try{pre=await sample.json(`쇼핑몰 ${u}${market?` (오픈마켓 ${host} 안의 스토어 "${path}")`:''}의 브랜드와 업종, 경쟁 브랜드를 추정한다. 자료가 부족하면 도메인과 소개로 합리적으로 추정하되 확실하지 않으면 confidence를 낮게 둔다.
 소개: ${$('dDesc').value||'없음'}
 사이트 본문: ${E.site.slice(0,4000)||'없음'}
 광고 중인 상품: ${E.products.join(' / ')||'없음'}
@@ -587,20 +604,22 @@ async function diagnose(){
 사용자가 적은 경쟁사: ${$('dComp').value||'없음'}
 JSON만: {"brand":"브랜드 이름","category":"카테고리","ad_query":"Meta 광고에서 경쟁 광고를 찾을 한국어 검색어 2~3단어","competitors":["한국에서 실제 광고하는 경쟁 브랜드 이름, 짧은 고유 이름으로 최대 4개"],"confidence":"높음|중간|낮음"}`,{modelTier:'quick'})}catch(e){}
   const names=[...new Set([...$('dComp').value.split(',').map(s=>s.trim()).filter(Boolean),...(pre.competitors||[])])].slice(0,4);
-  if(mcp)for(const n of names){try{const b=arr(await call('search_brands',{query:n,country:'KR'}));const m=b.find(x=>x.account?.platform==='meta_library')||b[0];E.comps.push({name:n,found:!!m,ads:m?.running_creative_count??null,platform:m?.account?.platform||''})}catch(e){E.comps.push({name:n,found:false})}}
+  if(snOK&&pre.brand){try{const b=arr(await call('search_brands',{query:pre.brand,country:'KR'}));const m=b.find(x=>x.account?.platform==='meta_library')||b[0];if(m)E.own={name:pre.brand,ads:m.running_creative_count}}catch(e){}}
+  if(snOK)for(const n of names){try{const b=arr(await call('search_brands',{query:n,country:'KR'}));const m=b.find(x=>x.account?.platform==='meta_library')||b[0];E.comps.push({name:n,found:!!m,ads:m?.running_creative_count??null,platform:m?.account?.platform||''})}catch(e){E.comps.push({name:n,found:false})}}
   else names.forEach(n=>E.comps.push({name:n,found:false}));
   step(2,names.length?'ok':'skip',names.length?`${names.join(', ')} · ${pre.category||''}`:'경쟁사를 정하지 못했어요');
   // 4 경쟁 광고
   step(3,'run');
-  if(mcp&&pre.ad_query){try{const r=await mcp.callTool(SV,'search_creatives',{query:pre.ad_query,platform:'meta_library',country:'kr',ad_status:'active',images:6},{cache:false});let last='';for(const c of (r.content||[])){if(c.type==='text'){const m=c.text.match(/cnt_[A-Za-z0-9]+/g);if(m)last=m[m.length-1]}else if(c.type==='image'&&c.data&&last)E.thumbs[last]=`data:${c.mimeType||'image/jpeg'};base64,${c.data}`}
+  if(snOK&&pre.ad_query){try{const r=await mcp.callTool(SV,'search_creatives',{query:pre.ad_query,platform:'meta_library',country:'kr',ad_status:'active',images:6},{cache:false});let last='';for(const c of (r.content||[])){if(c.type==='text'){const m=c.text.match(/cnt_[A-Za-z0-9]+/g);if(m)last=m[m.length-1]}else if(c.type==='image'&&c.data&&last)E.thumbs[last]=`data:${c.mimeType||'image/jpeg'};base64,${c.data}`}
     E.ads=arr(payload(r)).filter(x=>/^cnt_/.test(x?.creative_id||'')).slice(0,12).map(x=>({id:x.creative_id,who:x.brand?.name||x.brand_name||x.account?.account_name||x.account?.name||'',txt:String(x.title||x.text||x.caption||x.ad?.body||'').slice(0,160),days:x.ad?.running_days??x.running_days??null}));
-    step(3,'ok',`"${pre.ad_query}" 게재 중 광고 ${E.ads.length}개 · 1크레딧`);refreshCredit()}catch(e){step(3,'bad',errMsg(e))}}else step(3,'skip','검색어가 없거나 Snipit 미연결');
+    step(3,'ok',`"${pre.ad_query}" 게재 중 광고 ${E.ads.length}개 · 1크레딧`);refreshCredit()}catch(e){step(3,'bad',errMsg(e))}}else step(3,'skip',snOK?'검색어를 정하지 못했어요':'스니핏 허용이 꺼져 있어 건너뜀');
   // 5 종합 분석
   step(4,'run','SWOT·소비자 심리·브랜딩·세팅을 짜는 중… (1분 안팎)');
   const prompt=`너는 한국 D2C 브랜드의 시니어 마케팅 전략가다. 아래 "근거 데이터"만으로 진단하고, 데이터에 없는 사실(매출, 리뷰 수, 수상 등)은 지어내지 않는다. 추정이면 "추정"이라고 쓴다.
 [대상] ${host} / 브랜드 추정: ${pre.brand||'미상'} / 카테고리: ${pre.category||'미상'} / 월 광고 예산 ${budget}원 / 소개: ${$('dDesc').value||'없음'}
 [근거 데이터]
 - 사이트 본문: ${E.site.slice(0,6000)||'읽지 못함'}
+- 우리 브랜드 메타 게재 광고: ${E.own?E.own.ads+'개':'수집 안 됨'}
 - 우리 몰 광고 현황: ${E.store?`게재 중 광고 ${E.store.running_creative_count}개, 광고 상품: ${E.products.join(' / ')}`:'수집 데이터 없음(신규 광고주로 봄)'}
 - 같은 몰 광고 브랜드: ${E.coBrands.map(b=>`${b.name}(${b.ads})`).join(', ')||'없음'}
 - 경쟁사 게재 광고 수: ${E.comps.map(c=>`${c.name}:${c.found?c.ads+'개':'수집 안 됨'}`).join(', ')||'없음'}
@@ -701,15 +720,16 @@ function renderLearn(){$('lnN').textContent=S.learn.length?`${S.learn.filter(l=>
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').hidden=true;return}const t=e.target.closest('button');if(!t)return;
   if(t.dataset.more){$('sheet').hidden=false;return}
+  if(t.dataset.perm){perms?.manage().then(()=>perms.state('mcp:'+SV)).then(v=>{if(v==='granted'){$('snipitSt').textContent='허용됨';snipitInit()}}).catch(()=>{$('dNote').textContent='화면 위쪽 ⋮ 메뉴 → 권한에서 스니핏을 켜 주세요.'});return}
   if(t.dataset.tab)go(t.dataset.tab);
   else if(t.dataset.ch){S.ch=S.ch.includes(t.dataset.ch)?S.ch.filter(c=>c!==t.dataset.ch):[...S.ch,t.dataset.ch];renderCh()}
   else if(t.id==='genPlans')genPlans();else if(t.dataset.use)usePlan(+t.dataset.use);
   else if(t.dataset.eng){S.eng=t.dataset.eng;invalidate();showErr('');renderEngine()}
   else if(t.dataset.r){S.ratio=t.dataset.r;invalidate();renderEngine()}
   else if(t.dataset.shot){const a=t.dataset.shot;S.picks=S.picks.includes(a)?S.picks.filter(x=>x!==a):[...S.picks,a].slice(0,4);invalidate();renderEngine()}
-  else if(t.id==='refSearch')searchRefs();
+  else if(t.id==='refSearch')askSnipit().then(ok=>ok?searchRefs():showErr('스니핏 사용이 꺼져 있어요. 화면 위쪽 메뉴의 권한에서 켜 주세요.'));
   else if(t.dataset.ref){S.ref=S.ref===t.dataset.ref?'':t.dataset.ref;$('refUrl').value='';invalidate();renderRefs()}
-  else if(t.id==='prep'){showErr('');const hit=preCheck();if(hit.length)return showErr('금지 표현이 있어요: '+hit.join(', ')+' — 검수 탭에서 고쳐 주세요.');if(!S.aid)setAid(newAid());S.eng==='snipit'?snipitPrepare():dreamPlan()}
+  else if(t.id==='prep'){showErr('');const hit=preCheck();if(hit.length)return showErr('금지 표현이 있어요: '+hit.join(', ')+' — 검수 탭에서 고쳐 주세요.');if(!S.aid)setAid(newAid());S.eng==='snipit'?askSnipit().then(ok=>ok?snipitPrepare():showErr('스니핏 사용이 꺼져 있어요. 화면 위쪽 메뉴의 권한에서 켜 주세요.')):dreamPlan()}
   else if(t.id==='run'){S.prepared?.dream?dreamRun():snipitRun()}
   else if(t.dataset.check)poll(t.dataset.check,true).catch(err=>status(errMsg(err),true));
   else if(t.id==='rFromMake'){$('rText').value=[$('mHead').value,$('mSub').value,$('mCta').value].filter(Boolean).join('\n')}
@@ -742,7 +762,7 @@ async function saveBrand(){S.brand={name:$('bName').value.trim()||'우리 브랜
 try{const b=JSON.parse(localStorage.getItem('brand')||'null');if(b)S.brand=b}catch(e){}
 renderCh();fillBrand();renderEngine();renderGens();calc();renderChecks();renderResults();renderLearn();breakStatic(document.body);
 (async()=>{
-  [mcp,db,assets,sample,desktop]=await Promise.all(['mcp','db','assets','sample','desktop'].map(n=>window.claude?.use?.(n)??null));
+  [mcp,db,assets,sample,desktop,perms]=await Promise.all(['mcp','db','assets','sample','desktop','permissions'].map(n=>window.claude?.use?.(n)??null));
   status(sample?'주문서를 채우고 생성 준비를 눌러 주세요':'claude.ai에서 열면 AI 기능이 켜져요',!sample);if(!sample){$('notice').hidden=false;$('notice').textContent='지금은 미리보기 화면이에요. claude.ai에서 열면 AI 진단·기획·생성이 켜져요.'}
   if(db){
     db.collection('profile').doc('brand').onSnapshot(s=>{const v=s.data?.();if(v){S.brand={...S.brand,...v};fillBrand();renderDict()}},()=>{});
@@ -752,7 +772,9 @@ renderCh();fillBrand();renderEngine();renderGens();calc();renderChecks();renderR
     db.collection('research').orderBy('createdAt','desc').limit(1).get().then(s=>{const d=s.docs[0];if(d&&!S.research){S.research=d.data();$('dUrl').value=S.research.url||'';S.plans=(S.research.plans||[]).slice(0,3).map((p,i)=>({...p,rec:i===(+S.research.recommend||0)}));renderResearch(S.research);renderPlans()}}).catch(()=>{});
     db.collection('checks').onSnapshot(s=>{s.docs.forEach(d=>S.checks[d.id]=d.data().v||{});renderChecks()},()=>{});
   }
-  snipitInit();dreamInit().catch(()=>{$('dreamSt').textContent='확인 실패'});
+  /* 열자마자 커넥터를 부르면 허용 창이 제대로 뜨지 못해요: 이미 허용된 경우에만 바로 불러요 */
+  if(mcp){const st=perms?await perms.state('mcp:'+SV).catch(()=>'prompt'):'granted';if(st==='granted')snipitInit();else{$('snipitSt').textContent=st==='denied'?'허용 꺼짐':'허용 필요';$('sBrand').innerHTML='<option value="">제작 탭에서 버튼을 누르면 연결해요</option>'}}else snipitInit();
+  dreamInit().catch(()=>{$('dreamSt').textContent='확인 실패'});
 })();
 }
 </script>
