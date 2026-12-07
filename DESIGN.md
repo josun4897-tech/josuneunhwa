@@ -1,24 +1,27 @@
 ---
-version: alpha
+version: beta
 name: promotion-ad-studio
-description: 프로모션 광고 스튜디오는 마케터가 매일 여는 업무 도구다. 광고 대행사의 작업 지시서(job ticket)처럼, 하나의 액션 ID가 기획 → 제작 → 검수 → 행사 → 라이브러리를 따라 이동한다. 흰 바탕과 진한 잉크 위에 프로모션을 뜻하는 시그널 레드({colors.signal})가 "지금 중요한 것"을 표시하고, 실행 버튼은 블루({colors.action}) 하나로 통일한다. 화면의 주인공은 주문서 옆에 크게 쌓이는 생성 소재(proof rail)다. 서체는 IBM Plex Sans KR 하나로 한글 가독성을 우선한다. 라이트·다크 두 테마를 같은 토큰 이름으로 지원한다.
+description: 프로모션 광고 스튜디오는 마케터가 매일 여는 업무 도구다. 금융 앱처럼 차분하고 여유 있는 화면을 지향한다. 흰 바탕에 블루({colors.blue}) 하나로 행동과 선택을 표시하고, 입력칸은 회색 채움({colors.fill})으로 테두리 없이 둔다. 한 카드에는 한 가지 질문, 한 화면에는 하나의 파란 행동만 둔다. 서체는 Noto Sans KR. 문장은 마침표마다 줄을 바꿔 읽기 쉽게 한다. PC는 상단 알약형 탭, 모바일은 하단 탭바를 쓴다.
 
 colors:
   # 라이트 / 다크 값은 CSS light-dark()로 한 토큰에 함께 정의한다
-  canvas: "#ffffff"            # dark: "#111213"
-  surface: "#f6f5f2"           # dark: "#1a1b1d"  — 패널 안 보조 박스, 썸네일 바탕
-  card: "#ffffff"              # dark: "#1d1e21"
-  ink: "#16171a"               # dark: "#f1f0ec"
-  mute: "#686a70"              # dark: "#a2a4aa"  — 라벨, 보조 설명
-  hairline: "#e3e2de"          # dark: "#34363a"
-  signal: "#e8412c"            # dark: "#ff6b57"  — 브랜드 리드, 활성 탭, 추천안, 액션 ID
-  signal-tint: "#fde9e5"       # dark: "#3b1a15"
-  action: "#2f5bff"            # dark: "#6f8cff"  — 승인·생성 등 주 실행 버튼, 포커스 링
-  on-action: "#ffffff"
-  success: "#1f7a4a"           # dark: "#5cc98d"
-  success-tint: "#e3f4ea"      # dark: "#173326"
-  warning: "#9a6a00"           # dark: "#f0b429"
-  warning-tint: "#fdf3d6"      # dark: "#3a2c0b"
+  canvas: "#ffffff"            # dark: "#17171c"
+  card: "#ffffff"              # dark: "#202027"
+  fill: "#f2f4f6"              # dark: "#2c2c35"  — 입력칸, 칩, 보조 버튼 바탕
+  fill-soft: "#f9fafb"         # dark: "#24242b"  — 카드 안 보조 박스, KPI 타일, 빈 상태
+  ink: "#191f28"               # dark: "#f9fafb"  — 제목, 본문
+  ink-2: "#333d4b"             # dark: "#d1d6db"  — 라벨, 보조 버튼 글자
+  mute: "#6b7684"              # dark: "#9ea6b1"  — 설명, 메타 정보
+  hairline: "#e5e8eb"          # dark: "#34343d"
+  blue: "#3182f6"              # dark: "#4c94ff"  — 주 행동, 선택 상태, 포커스, 진단 결과 카드
+  blue-pressed: "#1b64da"      # dark: "#3182f6"
+  blue-tint: "#e8f3ff"         # dark: "#1f2d44"  — 보조 행동 버튼, 선택된 탭 바탕, 안내 배너
+  danger: "#f04452"            # dark: "#ff6b76"  — 차단, 실패, 손실 (행동 색으로 쓰지 않는다)
+  danger-tint: "#ffeeee"       # dark: "#3b1f23"
+  success: "#03a866"           # dark: "#3dd598"
+  success-tint: "#e5f8ef"      # dark: "#163428"
+  warning: "#e07b00"           # dark: "#ffb547"
+  warning-tint: "#fff3e0"      # dark: "#3a2c14"
   # 매체 색 — 기획안의 예산 배분 막대에만 쓴다
   channel-meta: "#2f5bff"
   channel-naver: "#1fae5b"
@@ -28,249 +31,282 @@ colors:
   channel-youtube: "#c0362c"
 
 typography:
-  font-family: "IBM Plex Sans KR, system-ui, sans-serif"
+  font-family: "Noto Sans KR, system-ui, -apple-system, sans-serif"
+  rules: "letter-spacing -0.01em (제목 -0.02~-0.03em), word-break keep-all, 마침표·물음표·느낌표 뒤 줄바꿈"
   title:
-    fontSize: clamp(28px, 3.6vw, 40px)
+    fontSize: clamp(24px, 3vw, 32px)
     fontWeight: 700
-    lineHeight: 1.05
-    letterSpacing: -0.02em
-  kpi-figure:
-    fontSize: clamp(20px, 2.1vw, 26px)
+    lineHeight: 1.25
+  verdict:
+    fontSize: clamp(21px, 2.6vw, 28px)
     fontWeight: 700
-    lineHeight: 1.15
-    fontVariantNumeric: tabular-nums
+    lineHeight: 1.45
   section-heading:
-    fontSize: 17px
+    fontSize: 20px            # 모바일 18px
     fontWeight: 700
-  tab:
-    fontSize: 15px
-    fontWeight: 600
+  kpi-figure:
+    fontSize: clamp(20px, 2.1vw, 24px)
+    fontWeight: 700
+    fontVariantNumeric: tabular-nums
   body:
-    fontSize: 15px
-    fontWeight: 400
-    lineHeight: 1.55
-  input:
-    fontSize: 16px              # iOS 확대 방지를 위해 16px 미만 금지
-  button:
-    fontSize: 15px
-    fontWeight: 600
-  button-sm:
-    fontSize: 13px
-    fontWeight: 600
+    fontSize: 16px
+    lineHeight: 1.65
+  body-sm:
+    fontSize: 15px            # 카드 안 문장, 표 밖 목록
+  label:
+    fontSize: 14px
+    fontWeight: 500
   caption:
-    fontSize: 13px              # 라벨·보조 설명. 이보다 작은 글자는 태그(12px)와 썸네일 캡션(11px)만
+    fontSize: 14px            # 설명 문장 (mute)
+  table:
+    fontSize: 14px            # 머리 13px
   tag:
     fontSize: 12px
+    fontWeight: 600
+  bottom-nav:
+    fontSize: 11px
 
 rounded:
-  sm: 6px        # 썸네일 이미지
-  md: 8px        # 입력창, 알림
-  button: 9px
-  lg: 10px       # 보조 박스, 세그먼트, 레퍼런스 카드
-  xl: 12px       # 기획안 카드, KPI 타일, 빈 상태
-  panel: 14px    # 섹션 패널, 소재 카드
-  full: 999px    # 태그, 비율 선택 칩
+  tag: 6px
+  sm-button: 10px
+  input: 12px
+  button: 14px
+  box: 14px          # 카드 안 보조 박스, 알림
+  tile: 16px         # KPI, SWOT 칸, 심리 카드
+  plan: 18px
+  card: 20px         # 섹션 카드, 소재 카드 (모바일 18px)
+  hero: 24px         # 진단 결과 카드, 바텀 시트 위 모서리
+  pill: 999px        # 탭, 비율 칩, 엔진 상태 칩
 
 spacing:
-  gutter: max(4vw, 16px, env(safe-area-inset-*))
-  container-max: 1320px
-  panel-padding: 16px 18px
-  panel-gap: 14px
-  column-gap: 22px
-  field-gap: 12px
-  chip-gap: 6px
+  gutter: max(5vw, 20px, env(safe-area-inset-*))
+  container-max: 1200px
+  card-padding: 26px 28px 28px     # 모바일 22px 20px
+  card-gap: 20px                   # 모바일 16px
+  column-gap: 24px
+  field-gap: 20px                  # 입력 묶음 사이
+  label-to-input: 8px
+  tab-margin: 24px 0 28px
 
 components:
   header:
-    borderBottom: 3px solid {colors.ink}
-    content: 앱 이름(title) + 한 줄 설명(caption) / 오른쪽에 엔진 상태 칩 2개
-  engine-chip:
+    content: 앱 이름(title) + 두 줄 설명(caption, 문장마다 줄바꿈) / 오른쪽에 상태 칩 3개 (Snipit, Dreamina, 성과)
+  status-chip:
+    background: "{colors.fill}"
+    radius: "{rounded.pill}"
+  notice:
+    background: "{colors.blue-tint}"
+    text: "{colors.blue-pressed}"
+    radius: "{rounded.box}"
+  tab-bar-pc:
+    item: 알약형, 15px 600, 선택 시 {colors.blue} 글자 + {colors.blue-tint} 바탕
+    trailing: 액션 ID (값은 {colors.blue})
+  bottom-nav-mobile:
+    items: 진단 · 기획 · 제작 · 성과 · 더보기 (아이콘 24px + 11px 라벨)
+    selected: "{colors.blue}"
+    more: 바텀 시트 (검수, 행사·손익, 라이브러리, 브랜드 설정)
+  card:
     background: "{colors.card}"
     border: 1px solid {colors.hairline}
-    radius: "{rounded.lg}"
-    content: "엔진 이름(mute) + 상태(ink, bold) — 예: Snipit 30 / 100 크레딧"
-  tab-bar:
-    activeIndicator: 3px bottom border {colors.signal}
-    activeText: "{colors.ink}"
-    inactiveText: "{colors.mute}"
-    trailing: 액션 ID (값은 {colors.signal})
-  panel:
-    background: "{colors.card}"
-    border: 1px solid {colors.hairline}
-    radius: "{rounded.panel}"
-    header: section-heading + 오른쪽 caption 설명, 아래 hairline
-  button-primary:          # 승인·생성·실행
-    background: "{colors.action}"
-    text: "{colors.on-action}"
-    minHeight: 44px
-    radius: "{rounded.button}"
-  button-promo:            # 화면당 하나, 그 탭의 시작 행동 (예: 기획안 3개 받기)
-    background: "{colors.signal}"
-    text: "#ffffff"
-  button-dark:             # 보조 실행 (검색, 명령 만들기, 저장)
-    background: "{colors.ink}"
-    text: "{colors.card}"
-  button-secondary:
-    background: "{colors.card}"
-    border: 1px solid {colors.ink}
-  button-disabled:
-    opacity: 0.45
+    radius: "{rounded.card}"
+    header: section-heading, 아래 줄에 caption 설명
   input:
-    border: 1px solid {colors.hairline}
-    radius: "{rounded.md}"
-    padding: 9px 11px
-    focus: 2px outline {colors.action}
+    background: "{colors.fill}"
+    border: 1px solid transparent
+    radius: "{rounded.input}"
+    minHeight: 50px
+    padding: 13px 16px
+    focus: border {colors.blue}, background {colors.card}
+    label: 입력 위, label 스타일
+  button-primary:          # 승인·생성·진단 시작 — 화면당 하나
+    background: "{colors.blue}"
+    text: "#ffffff"
+    minHeight: 52px
+    radius: "{rounded.button}"
+  button-tint:             # 보조 행동 (검색, 명령 만들기, 저장, 생성 준비)
+    background: "{colors.blue-tint}"
+    text: "{colors.blue}"
+  button-neutral:
+    background: "{colors.fill}"
+    text: "{colors.ink-2}"
+  button-sm:
+    minHeight: 38px
+    radius: "{rounded.sm-button}"
   segmented-control:       # 엔진 선택 Snipit | Dreamina
-    selected: background {colors.ink}, text {colors.card}
+    track: "{colors.fill}"
+    selected: "{colors.card} + 아주 옅은 그림자"
+  chip-select:             # 비율, 매체 선택
+    off: "{colors.fill} / {colors.ink-2}"
+    on: "{colors.blue} / #ffffff"
   tag:
-    neutral: "{colors.surface} / {colors.mute}"
+    neutral: "{colors.fill} / {colors.mute}"
+    blue: "{colors.blue-tint} / {colors.blue}"
     ok: "{colors.success-tint} / {colors.success}"
-    bad: "{colors.signal-tint} / {colors.signal}"
+    bad: "{colors.danger-tint} / {colors.danger}"
     warn: "{colors.warning-tint} / {colors.warning}"
+  verdict-card:            # 진단 결과 한 문장
+    background: "{colors.blue}"
+    text: "#ffffff"
+    radius: "{rounded.hero}"
+    padding: 32px (모바일 24px 22px)
   plan-card:
-    radius: "{rounded.xl}"
-    recommended: border + 1px ring {colors.signal}, 태그 "AI 추천"
-    budget-bar: 10px 높이 가로 막대, 매체 색 비율
-  proof-card:              # 생성 소재 카드
-    radius: "{rounded.panel}"
-    preview: 실제 비율(aspect-ratio)로 최대 320px, {colors.surface} 바탕
-    meta: 엔진 태그 + 액션 ID + 시간 / 상태 태그
+    radius: "{rounded.plan}"
+    recommended: 2px border {colors.blue}
   kpi-tile:
-    radius: "{rounded.xl}"
-    figure: kpi-figure, 손실은 {colors.signal}, 통과는 {colors.success}
-  action-bar:              # 하단 고정
-    background: card 92% + blur(8px)
-    left: 상태 문장, right: 실행 버튼
+    background: "{colors.fill-soft}"
+    figure: 통과 {colors.blue}, 손실·위반 {colors.danger}
+  cta-bar:                 # 제작 탭에서만 하단 고정
+    background: card 94% + blur(12px)
+    mobile: 하단 탭바 바로 위, 버튼이 폭을 채움
 ---
 
 # 프로모션 광고 스튜디오 디자인 시스템
 
 ## Overview
 
-마케터가 출근해서 여는 **업무 도구**다. 기준은 "광고 대행사의 작업 지시서": 하나의 액션 ID가 기획안에서 생성 소재, 검수, 행사 손익, 라이브러리까지 따라간다. 화려함보다 정돈이 먼저이고, 색은 의미가 있을 때만 쓴다.
+마케터가 출근해서 여는 업무 도구다.
+기준은 금융 앱처럼 차분하고 여유 있는 화면이다.
+흰 바탕 위에 색은 블루 하나만 행동에 쓴다.
 
-- **시그널 레드**는 프로모션과 "지금 볼 것"이다: 활성 탭, AI 추천안, 액션 ID, 금지 표현 차단.
-- **액션 블루**는 "누르면 실제로 일어나는 것"이다: 승인, 생성, 실행. 크레딧이 쓰이는 버튼은 항상 블루이고 비용을 라벨에 쓴다.
-- 화면의 그림은 따로 그리지 않는다. 주문서 옆에 실제 비율로 크게 쌓이는 **생성 소재**가 곧 그림이다.
+- **한 카드, 한 질문.** 카드마다 제목과 한 줄 설명을 두고, 그 아래에 입력이나 결과를 둔다.
+- **한 화면, 하나의 파란 행동.** 그 화면에서 가장 중요한 버튼만 꽉 찬 블루로 칠한다.
+- **여백이 먼저다.** 카드 안쪽 28px, 카드 사이 20px, 입력 묶음 사이 20px을 기본으로 한다.
+- **문장은 마침표에서 끊는다.** 한 줄에 한 문장이 오도록 줄을 바꾼다.
 
 ## Colors
 
-### Brand
+### Action
 | 토큰 | 라이트 | 다크 | 쓰임 |
 |---|---|---|---|
-| `signal` | #e8412c | #ff6b57 | 활성 탭 밑줄, 추천안 테두리, 액션 ID, 손실·위반 수치 |
-| `action` | #2f5bff | #6f8cff | 주 실행 버튼, 포커스 링 |
-| `ink` | #16171a | #f1f0ec | 본문, 헤더 3px 선, 다크 버튼 |
+| `blue` | #3182f6 | #4c94ff | 주 행동 버튼, 선택된 칩, 포커스, 진단 결과 카드 |
+| `blue-tint` | #e8f3ff | #1f2d44 | 보조 행동 버튼, 선택된 탭 바탕, 안내 배너 |
 
 ### Surface
-`canvas` → `card` → `surface` 순서로 겹친다. 패널은 `card` + `hairline` 테두리이고, 패널 안의 보조 정보(제작안 요약, 손익 판정)는 `surface` 박스에 넣는다. 그림자는 쓰지 않는다.
+`canvas`(흰 바탕) 위에 `card`(흰 카드 + 옅은 테두리)를 놓는다.
+카드 안의 보조 정보는 `fill-soft` 박스에 넣는다.
+입력칸, 칩, 보조 버튼은 `fill`로 채우고 테두리를 두지 않는다.
+그림자는 세그먼트 선택 상태에만 아주 옅게 쓴다.
+
+### Text
+`ink`는 제목과 본문, `ink-2`는 라벨, `mute`는 설명과 메타 정보다.
 
 ### Semantic
-상태는 항상 **글자 + 색 태그** 두 가지로 전달한다. 색만으로 의미를 전하지 않는다.
+상태는 항상 **글자와 색 태그**를 함께 쓴다.
 - `success` 통과, 완료, 진행 가능
-- `warning` 수정 권장, 문서 없음
-- `signal` 차단, 실패, 역마진, 판매가 하한 위반
+- `warning` 수정 권장, 보통
+- `danger` 차단, 실패, 저조, 역마진, 판매가 하한 위반
+
+`danger` 레드는 경고에만 쓴다.
+행동 버튼에는 쓰지 않는다.
 
 ### Channel
-매체 색은 기획안의 예산 배분 막대에만 쓴다. 버튼이나 태그에는 쓰지 않는다.
+매체 색은 기획안의 예산 배분 막대에만 쓴다.
 
 ## Typography
 
-IBM Plex Sans KR 한 가지만 쓴다. 굵기 700(제목, 수치), 600(버튼, 탭), 400(본문).
+Noto Sans KR 하나만 쓴다.
+굵기는 700(제목, 수치), 600(버튼, 탭, 태그), 500(라벨), 400(본문).
+자간은 살짝 좁히고(-0.01em, 제목은 -0.02~-0.03em), 한글은 단어 단위로 줄바꿈(`word-break: keep-all`)한다.
 
 | 역할 | 크기 | 메모 |
 |---|---|---|
-| 앱 제목 | clamp(28–40px) | 행간 1.05, 자간 -0.02em |
-| KPI 수치 | clamp(20–26px) | tabular-nums, 줄바꿈 금지 |
-| 섹션 제목 | 17px | 패널 머리 |
-| 본문 | 15px / 1.55 | |
-| 입력 | 16px | 모바일 확대 방지 |
-| 라벨·설명 | 13px | `mute` 색 |
-| 태그 | 12px | 유일한 13px 미만 텍스트 (썸네일 캡션 11px 제외) |
+| 앱 제목 | clamp(24–32px) | |
+| 진단 결과 | clamp(21–28px) | 블루 카드 위 흰 글자 |
+| 카드 제목 | 20px | 모바일 18px |
+| KPI 수치 | clamp(20–24px) | tabular-nums |
+| 본문 | 16px / 1.65 | |
+| 카드 안 문장 | 15px | |
+| 라벨·설명·표 | 14px | |
+| 태그 | 12px | |
 
-라벨은 문장형으로 쓴다. 대문자 트래킹 라벨, 모노스페이스 장식, 이모지 아이콘은 쓰지 않는다.
+### 문단 나누기
+- AI가 쓴 긴 글(진단, 기획 의도, 리스크, 검수 이유, 학습 근거)은 `para()`로 렌더링한다. 마침표·물음표·느낌표 뒤 공백을 줄바꿈으로 바꾼다.
+- 화면에 처음부터 있는 설명 문장은 시작할 때 `breakStatic()`이 같은 규칙으로 줄을 바꾼다.
+- 숫자 안의 마침표(1.65, 4.5)는 뒤에 공백이 없어 바뀌지 않는다.
+- 입력칸, 코드, 실행 명령은 바꾸지 않는다.
 
 ## Layout
 
-### Grid & Container
-- 최대 너비 1320px, 좌우 여백 `max(4vw, 16px, safe-area)`.
-- 제작·검수 탭: **주문서 1.45fr | 소재 레일 1fr**. 레일은 sticky로 화면에 붙어 있다.
-- 행사 탭: 입력 그리드 | 결과 KPI 타일, 1:1.
-- 입력 묶음은 `repeat(auto-fit, minmax(11em, 1fr))`로 자동 줄바꿈한다.
+### PC (761px 이상)
+- 최대 너비 1200px, 좌우 여백 `max(5vw, 20px)`.
+- 머리 → 안내 배너(필요할 때) → 알약형 탭 → 탭 내용.
+- 제작·검수·성과 탭은 **입력 1.4fr | 결과 레일 1fr**, 사이 24px. 결과 레일은 sticky.
 
-### 화면 순서
-헤더(제목 + 엔진 상태) → 탭 바(+ 액션 ID) → 탭 내용 → 하단 고정 액션 바. 액션 바 왼쪽은 지금 상태를 문장으로 말하고, 오른쪽은 다음 행동 버튼이다.
+### 모바일 (760px 이하)
+- 상단 탭 대신 **하단 탭바**: 진단 · 기획 · 제작 · 성과 · 더보기.
+- 더보기는 바텀 시트로 연다 (검수, 행사·손익, 라이브러리, 브랜드 설정).
+- 제작 탭의 실행 버튼은 하단 탭바 바로 위에 붙고, 버튼이 폭을 채운다.
+- 진행 중인 액션 ID는 머리 아래 한 줄로 보여 준다.
+- 모든 표는 가로 스크롤 상자 안에 둔다. 페이지 자체는 가로로 넘치지 않는다.
 
 ## Shapes
 
-모서리는 크기에 비례한다: 썸네일 6 → 입력 8 → 버튼 9 → 박스 10 → 카드 12 → 패널 14 → 칩 완전 둥글게. 테두리는 1px `hairline`, 강조만 1px 링을 덧댄다.
+모서리는 크기에 비례한다.
+태그 6 → 작은 버튼 10 → 입력 12 → 버튼·박스 14 → 타일 16 → 기획안 18 → 카드 20 → 결과 카드·시트 24 → 탭·칩 완전 둥글게.
 
 ## Components
 
 ### Buttons
 | 종류 | 언제 | 예 |
 |---|---|---|
-| promo (레드) | 탭을 시작하는 행동, 화면당 1개 | 기획안 3개 받기 |
-| primary (블루) | 승인 후 실제 실행, 비용 표기 | 승인하고 생성 · 12크레딧 |
-| dark | 무료 보조 실행 | 레퍼런스 검색, 명령 만들기, 저장 |
-| secondary | 그 밖의 행동 | 상태 확인, 결과 폴더 열기 |
+| primary (블루) | 화면의 주 행동, 승인 후 실행 | 자동 진단 시작, 승인하고 생성 · 12크레딧 |
+| tint (연블루) | 보조 행동 | 레퍼런스 검색 · 1크레딧, 생성 준비, 저장 |
+| neutral (회색) | 그 밖의 행동 | 상태 확인, 결과 폴더 열기 |
 
-최소 높이 44px(작은 버튼 32px). 크레딧이 드는 동작은 **준비(0크레딧) → 확인 → 승인** 두 단계로 나눈다.
+높이 52px(작은 버튼 38px).
+크레딧이 드는 동작은 **준비(0크레딧) → 확인 → 승인** 두 단계로 나누고, 버튼 라벨에 금액을 쓴다.
+
+### Signature: 진단 결과 카드
+블루 바탕에 한두 문장의 진단을 크게 쓰고, 그 아래 근거(사이트 본문 읽음 여부, 광고 수, 경쟁사 수)를 작게 쓴다.
 
 ### Signature: 기획안 카드
-안 번호 또는 "AI 추천" 태그 + KPI → 안 이름 → 의도 → 매체 배분 막대 → 매체별 금액·이유, 타겟, 혜택, 카피, 리스크 → "이 안으로 제작 →" 버튼(카드 하단 고정).
+안 번호 또는 "AI 추천" 태그 → 안 이름 → 의도 → 매체 배분 막대 → 매체별 금액·이유, 타겟, 혜택, 카피, 리스크 → "이 안으로 제작" 버튼.
+추천안은 2px 블루 테두리.
 
 ### Signature: 소재 카드
-엔진 태그(Snipit / Dreamina) + 액션 ID + 생성 시각 / 상태 태그 → 실제 비율 미리보기 → 메인 카피 → 보조 카피·차감 크레딧 → 내려받기.
-
-### KPI 타일
-작은 라벨 위에 큰 수치 하나. 기준을 어기면 수치를 `signal`, 통과하면 `success` 색으로 바꾼다. 타일 아래 `surface` 박스에 판정을 한 문장으로 쓴다 (예: "판매가 하한 위반 · 할인율을 26% 이하로").
+엔진 태그 + 액션 ID + 생성 시각 / 상태 태그 → 실제 비율 미리보기 → 카피 → 내려받기.
 
 ### 빈 상태
-점선 테두리 박스에 "무엇이 여기에 쌓이는지 + 어떻게 채우는지"를 두 줄로 쓴다.
+`fill-soft` 박스에 "무엇이 여기에 쌓이는지"와 "어떻게 채우는지"를 두 줄로 쓴다.
 
 ## Do's and Don'ts
 
 ### Do
-- 크레딧·비용이 드는 버튼에는 금액을 라벨에 쓴다.
+- 입력은 라벨을 위에, 칸은 회색 채움으로.
+- 카드 사이와 카드 안쪽에 충분한 여백을 둔다.
+- 문장마다 줄을 바꾼다.
+- 크레딧이 드는 버튼에는 금액을 라벨에 쓴다.
 - 금지 표현이 있으면 생성 버튼 앞에서 막고, 어떤 단어인지 보여 준다.
-- 엔진 상태(연결됨, 앱 설치 필요, 크레딧)를 헤더에 항상 보여 준다.
-- 외부에서 온 값(카피, 브랜드명, 검색 결과)은 항상 텍스트로 넣는다 (HTML 이스케이프).
-- 자동 점검 결과에는 "법률 자문이 아님"을 함께 쓴다.
+- 외부에서 온 값(카피, 브랜드명, 검색 결과)은 항상 이스케이프해서 넣는다.
 
 ### Don't
-- 레드와 블루를 한 버튼 묶음에서 같은 무게로 나란히 두지 않는다.
-- 매체 색을 장식으로 쓰지 않는다.
-- 그림자, 그라데이션, 카드 왼쪽 강조선을 쓰지 않는다.
-- 레퍼런스 광고의 문구를 그대로 쓰게 하지 않는다. 구도만 참고한다.
-- 생성 이미지 위에 제품을 AI가 다시 그리게 두지 않는다. 원본 누끼 유지를 지침에 넣는다.
+- 한 화면에 꽉 찬 블루 버튼을 두 개 이상 두지 않는다.
+- 레드를 행동 버튼에 쓰지 않는다.
+- 입력칸에 진한 테두리를 두지 않는다.
+- 큰 그림자, 그라데이션, 카드 왼쪽 강조선을 쓰지 않는다.
+- 다른 회사의 로고·이름·고유 서체를 가져오지 않는다. 금융 앱의 정돈된 느낌만 참고한다.
 
 ## Responsive Behavior
 
-### Breakpoints
 | 너비 | 변화 |
 |---|---|
-| > 1000px | 주문서 | 소재 레일 2열, 레일 sticky |
-| ≤ 1000px | 1열로 쌓기 (주문서 → 레일), 레일 sticky 해제 |
-| ≤ 600px | 라벨이 입력 위로, 탭 바의 액션 ID 숨김, 탭은 가로 스크롤 |
+| > 1000px | 입력 | 결과 레일 2열, 레일 sticky |
+| ≤ 1000px | 1열로 쌓기, 레일 sticky 해제 |
+| ≤ 760px | 하단 탭바와 더보기 시트, 카드 안쪽 여백 축소, SWOT 1열, 실행 버튼 폭 채움 |
 
-### Touch Targets
-버튼 최소 44px, 체크박스 20px. 하단 액션 바는 safe-area 아래 여백을 더한다.
-
-### Image Behavior
-소재 미리보기는 생성 비율을 그대로 쓰고(`aspect-ratio`) 최대 너비 320px, `object-fit: cover`. 썸네일은 4:5로 자른다.
+터치 영역은 최소 44px(버튼 52px, 하단 탭 약 50px).
+하단 고정 요소는 safe-area 여백을 더한다.
 
 ## Iteration Guide
 
-1. 새 화면도 패널(`rounded.panel`) + 섹션 제목 + 하단 액션 바 구조를 따른다.
-2. 새 색이 필요하면 의미부터 정한다: 실행이면 `action`, 경고·추천이면 `signal`, 상태면 semantic 3종.
-3. 새 엔진을 붙이면 헤더의 엔진 칩, 제작 탭의 세그먼트, 소재 카드의 엔진 태그 세 곳을 함께 추가한다.
-4. 모든 토큰은 `light-dark()` 한 줄로 라이트·다크를 같이 정의한다.
-5. 400px 폭에서 가로 스크롤이 생기지 않는지 확인한다.
+1. 새 화면도 카드(`rounded.card`) + 제목 + 설명 + 입력/결과 구조를 따른다.
+2. 새 색이 필요하면 의미부터 정한다. 행동이면 `blue`, 상태면 semantic 3종.
+3. 새 탭을 만들면 PC 탭, 모바일 하단 탭바 또는 더보기 시트에 함께 넣는다.
+4. AI가 쓴 문장은 `para()`로 넣는다.
+5. 390px 폭에서 가로 스크롤이 생기지 않는지 확인한다.
 
 ## Known Gaps
 
-- 애니메이션·전환 타이밍은 아직 정의하지 않았다. 쓰게 되면 150–200ms ease를 권장한다.
-- 앱 로고·아이콘이 없다.
-- 브랜드별 테마(고객사 브랜드 색 덮어쓰기)는 아직 지원하지 않는다.
-- 모바일 앱(PWA·네이티브) 전용 내비게이션(하단 탭 바)은 출시 단계에서 정한다.
+- 앱 로고와 아이콘 세트가 없다. 하단 탭 아이콘은 선 아이콘 5개만 있다.
+- 화면 전환 애니메이션은 색 전환(0.15s)만 있다.
+- 고객사 브랜드 색으로 덮어쓰는 테마는 아직 없다.
