@@ -580,7 +580,7 @@ function flagSum(j){const out=[];const walk=(o,path)=>{if(!o||typeof o!=='object
   const d=j?.data||j;walk({name:'공통 플래그',flags:d.globalFlags||[]},'');(d.subcommands||[]).forEach(s=>walk(s,d.command||''));return out.join('\n')}
 function modelSum(j){return (j?.data?.items||[]).map(m=>`${m.model} (${m.displayName}): `+(m.modes||[]).map(md=>`${md.name}[`+md.flags.map(f=>`${f.flag}${f.values?'='+f.values.join('/'):''}${f.min!=null?` ${f.min}~${f.max}`:''}${f.required?'*':''}`).join(' ')+` 참조 ${md.references?.min??0}~${md.references?.max??0}장]`).join(' ')).join('\n')}
 async function dreamFacts(){const D=S.dream;if(D.facts)return D.facts;const run=async a=>{try{const r=await desktop.childProcess.exec(`"${D.bin}" ${a}`,{timeout:60000});return r.code===0?(r.stdout||''):''}catch(e){return ''}};
-  const parts=[];for(const c of ['node create image','resource upload','resource get','resource download','node get']){const t=await run(`schema ${c} --format json`);try{const f=flagSum(JSON.parse(t));if(f)parts.push(f)}catch(e){}}
+  const parts=[];for(const c of ['node create image','node edit image','resource upload','resource get','resource download','node get']){const t=await run(`schema ${c} --format json`);try{const f=flagSum(JSON.parse(t));if(f)parts.push(f)}catch(e){}}
   try{const m=modelSum(JSON.parse(await run('model ls --type image --format json')));if(m)parts.push('[이미지 모델: 플래그=허용값, 숫자 범위, *필수]\n'+m)}catch(e){}
   return D.facts=parts.join('\n\n')}
 async function dreamAgent(phase,goal,job,ctx,max){
@@ -606,7 +606,11 @@ ${phase==='plan'?'준비 완료: {"done":true,"final":{"args":["..."],"why":"한
 진행 불가(로그인 필요 등): {"fail":"마케터에게 보여 줄 한국어 이유와 해결 방법"}`;
     let r;try{r=await sample.json(prompt,{modelTier:'complex'})}catch(e){if(!/json/i.test(String(e?.code||e?.message||'')))throw e;r=await sample.json(prompt+'\n\n주의: 설명 없이 JSON 객체 하나만 출력한다.',{modelTier:'complex'})}
     if(r?.fail)throw new Error(r.fail);
-    if(r?.done){if(phase==='plan'){const why=dreamCheck(r.final?.args,'final');if(why||!r.final.args.includes('--run')){hist.push({args:r.final?.args||['(final)'],code:null,out:why||'final에는 --run이 있어야 해요'});continue}}return {...r,hist}}
+    if(r?.done){if(phase==='plan'){const why=dreamCheck(r.final?.args,'final');if(why||!r.final.args.includes('--run')){hist.push({args:r.final?.args||['(final)'],code:null,out:why||'final에는 --run이 있어야 해요'});continue}
+        /* 최종 명령은 --dry-run으로 먼저 검증한다(서비스 호출·크레딧 없음). 통과해야 승인 화면으로 */
+        status('최종 명령을 dry-run으로 검증하는 중…');const dr=[...r.final.args.filter(x=>x!=='--wait'),'--dry-run'];const v=await runCap(dr,job);
+        if(v.code!==0){hist.push({args:dr,code:v.code,out:v.out+'\n→ dry-run 검증 실패. 원인을 schema·model 규격과 대조해 고친 다음 명령 또는 final을 낸다.'});continue}}
+      return {...r,hist}}
     const a=r?.next?.args,why=dreamCheck(a,phase);
     if(why){hist.push({args:Array.isArray(a)?a:['(형식 오류)'],code:null,out:why});continue}
     status(`Dreamina ${phase==='plan'?'준비':'내려받기'} ${i+1}단계 · ${r.next.why||''}`);
@@ -631,16 +635,24 @@ async function dreamPlan(){
 프롬프트 문장은 영어로, 이미지에 넣을 한국어 카피는 원문 그대로. 이미지 파일이 있으면 i2i, 없으면 t2i.`;
     status('Dreamina 명령 규격을 읽는 중…');await dreamFacts();
     const r=await dreamAgent('plan',goal,job,'',20);
+    showDreamFinal(r,job,goal);
+  }catch(e){showErr('Dreamina 준비 실패: '+errMsg(e));status('준비 실패',true)}finally{busy(false)}
+}
+function showDreamFinal(r,job,goal,note=''){const D=S.dream;
     S.prepared={dream:true,job,final:r.final,goal};
     const f=r.final.args;
-    $('brief').hidden=false;$('brief').innerHTML=`<b>준비 완료</b><p class="note" style="margin:6px 0">${para(r.summary)}</p><b>승인하면 실행할 명령</b><code style="display:block;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(D.bin)} ${esc(f.map(a=>/\s/.test(a)?`"${a}"`:a).join(' '))}</code><span class="note">${para(r.final.why)}</span><p class="note"><b>예상 크레딧</b>: ${para(r.credit)}</p>`;
+    $('brief').hidden=false;$('brief').innerHTML=`${note?`<p style="margin:0 0 8px;color:var(--warn)">${para(note)}</p>`:''}<b>준비 완료 · dry-run 검증 통과</b><p class="note" style="margin:6px 0">${para(r.summary)}</p><b>승인하면 실행할 명령</b><code style="display:block;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(D.bin)} ${esc(f.map(a=>/\s/.test(a)?`"${a}"`:a).join(' '))}</code><span class="note">${para(r.final.why)}</span><p class="note"><b>예상 크레딧</b>: ${para(r.credit)}</p>`;
     $('run').hidden=false;$('run').textContent='승인하고 생성 (Dreamina 크레딧)';status('명령과 예상 크레딧을 확인하고 승인해 주세요');
-  }catch(e){showErr('Dreamina 준비 실패: '+errMsg(e));status('준비 실패',true)}finally{busy(false)}
 }
 async function listImgs(dir,depth=0){const out=[];for(const f of await desktop.fs.readdir(dir).catch(()=>[])){const p=J(dir,f.name);if(f.isFile&&/\.(png|jpe?g|webp)$/i.test(f.name)&&!/^(reference|product_\d+)\./i.test(f.name))out.push({name:f.name,path:p});else if(!f.isFile&&depth<2)out.push(...await listImgs(p,depth+1))}return out}
 async function dreamRun(){
   const P=S.prepared;if(!P?.dream)return;busy(true,'Dreamina 생성 중… 끝날 때까지 기다려요 (최대 10분)');$('run').hidden=true;$('brief').hidden=true;S.prepared=null;
   const o=await runCap(P.final.args,P.job);
+  if(o.code===2){/* 인자 오류는 실행 전 거절이라 크레딧이 들지 않는다 → 원인을 찾아 고친 명령을 다시 승인받는다 */
+    busy(true,'생성 명령이 거절돼서 원인을 찾아 고치는 중…');
+    try{const r=await dreamAgent('plan',P.goal,P.job,`직전 최종 명령이 인자 오류(종료 코드 2)로 거절됐다.\n명령: ${P.final.args.join(' ')}\n출력: ${clip(slim(o.out),2000)}\n캔버스·업로드한 리소스·노드는 이미 있으니 재사용한다. 오류 메시지가 짧으면 같은 인자에 --dry-run을 붙여 진단 정보를 얻고, schema 규격과 대조해 원인(빠진 --mode·--model·--ratio·--resolution, 잘못된 하위 명령, edit/create 혼동 등)을 고친다.`,12);
+      showDreamFinal(r,P.job,P.goal,'처음 명령이 Dreamina에서 거절돼 고쳤어요. 크레딧은 쓰이지 않았어요. 고친 명령을 확인하고 다시 승인해 주세요.');busy(false);return}
+    catch(e){showErr('자동 수정 실패: '+errMsg(e))}}
   if(o.code===0){busy(true,'결과 이미지를 내려받는 중…');try{await dreamFacts();await dreamAgent('fetch',`방금 실행한 생성의 결과 이미지 전부를 작업 폴더로 내려받기\n[생성 명령 출력]\n${clip(o.out,8000)}`,P.job,'',8)}catch(e){showErr('내려받기: '+errMsg(e))}}
   const files=await listImgs(P.job);
   for(const f of files){let img='';try{const b64=await desktop.fs.readFile(f.path,'base64');const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ext=f.name.split('.').pop().toLowerCase().replace('jpg','jpeg');img=await saveImgBlob(new Blob([u],{type:'image/'+ext}))||`data:image/${ext};base64,${b64}`}catch(e){}
