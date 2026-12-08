@@ -618,46 +618,62 @@ ${phase==='plan'?'준비 완료: {"done":true,"final":{"args":["..."],"why":"한
   }
   throw new Error(`${max}단계 안에 끝내지 못했어요. 실행 기록을 확인해 주세요.`);
 }
+/* Dreamina 실행 순서(실제 CLI 기록으로 확인): canvas create → resource upload → node create image(초안) → node quote → 승인 → node create image --run --wait → resource download.
+   Claude에게 매 단계를 묻지 않고 앱이 바로 실행한다. 프롬프트도 입력값으로 템플릿을 채운다. */
+const DM_MODEL='dreamina_gpt_image_2_6_flare',DMF=['--format','json','--non-interactive'];
+function jparse(t){const x=String(t||'');const i=x.indexOf('{'),j=x.lastIndexOf('}');if(i<0||j<i)return null;try{return JSON.parse(x.slice(i,j+1))}catch(e){return null}}
+async function dx(args,label,cwd){status(label);const o=await runCap(args,cwd);const j=jparse(o.out);
+  if(o.code!==0||!j?.ok){const e=j?.error;throw new Error(`${label} 실패: ${e?.message||'종료 코드 '+o.code}${(e?.diagnostics||[]).map(d=>' · '+d.detail+(d.suggestion?' ('+d.suggestion+')':'')).join('')}`)}return j.data||{}}
+function dreamPrompt(ref,prods){const b=S.brand,h=$('mHead').value.trim(),sub=$('mSub').value.trim(),cta=$('mCta').value.trim(),inst=$('mInst').value.trim();
+  return [`Advertising image for the Korean brand "${b.name}" (${b.ind}), aspect ratio ${S.ratio}.`,
+    ref?`Use {{res:${ref}}} only as a composition and layout reference (placement, spacing, text areas). Do not copy its logos, brand names, text or packaging.`:'',
+    prods.length?`Show the product exactly as in ${prods.map(id=>`{{res:${id}}}`).join(', ')}: keep shape, packaging, label text and colors identical, no redesign, no distortion.`:'',
+    $('mAud').value.trim()?`Target audience: ${$('mAud').value.trim()}.`:'',
+    $('mBg').value.trim()?`Scene and background: ${$('mBg').value.trim()}.`:'',
+    b.tone?`Mood: ${b.tone}.`:'',
+    (h||sub||cta)?`Render this Korean text exactly as written, clean legible Korean sans-serif, not covering the product.${h?` Headline: "${h}".`:''}${sub?` Sub line: "${sub}".`:''}${cta?` Button: "${cta}".`:''} No other text.`:'No text in the image.',
+    `No health or efficacy claims, no superlatives, no other brands' logos, no watermarks.`,inst,
+    'Photorealistic commercial product photography, natural light, balanced composition.'].filter(Boolean).join(' ')}
 async function dreamPlan(){
-  const D=S.dream;if(!desktop?.fs||!D.ok)return showErr('Dreamina CLI를 쓸 수 없어요. 위 안내를 확인해 주세요.');if(!sample)return showErr('이 앱에서 Claude를 쓸 수 없어요.');
-  if(!D.ref&&!D.prods.length)return showErr('레퍼런스나 제품 이미지를 하나 이상 골라 주세요.');
-  busy(true,'Dreamina 준비 중… 캔버스 확인, 이미지 업로드, 모델 확인을 차례로 해요 (1~3분)');$('logSec').hidden=false;
+  const D=S.dream;if(!desktop?.fs||!D.ok)return showErr('Dreamina CLI를 쓸 수 없어요. 위 안내를 확인해 주세요.');
+  busy(true,'Dreamina 준비 중… (30초 안팎)');$('logSec').hidden=false;
   try{const job=J(D.out,(S.aid||'NOID')+'_'+stamp());await desktop.fs.mkdir(job,{recursive:true});
-    const refPath=D.ref?await saveFile(D.ref,job,'reference'):'';const prodPaths=[];for(const [i,f] of D.prods.entries())prodPaths.push(await saveFile(f,job,'product_'+(i+1)));
-    const goal=`${brandCtx()}
-- 광고 이미지 생성 · 비율 ${S.ratio} · 장수 ${$('dCount').value} (모델이 허용하는 범위 안에서)
-- 레퍼런스 파일: ${refPath||'없음'} (구도만 참고, 다른 브랜드 로고·문구 금지)
-- 제품 이미지 파일: ${prodPaths.join(' , ')||'없음'} (모양·라벨·색 그대로 유지)
-- 타겟: ${$('mAud').value} / 장면: ${$('mBg').value}
-- 메인 카피: ${$('mHead').value||'없음'} / 보조: ${$('mSub').value||'없음'} / CTA: ${$('mCta').value||'없음'}
-- 지침: ${$('mInst').value||'없음'}
-- 캔버스 이름: ${(S.brand.name||'브랜드')} ${S.aid||''}
-프롬프트 문장은 영어로, 이미지에 넣을 한국어 카피는 원문 그대로. 이미지 파일이 있으면 i2i, 없으면 t2i.`;
-    status('Dreamina 명령 규격을 읽는 중…');await dreamFacts();
-    const r=await dreamAgent('plan',goal,job,'',20);
-    showDreamFinal(r,job,goal);
+    const files=[];if(D.ref)files.push(['ref',await saveFile(D.ref,job,'reference')]);for(const [i,f] of D.prods.entries())files.push(['prod',await saveFile(f,job,'product_'+(i+1))]);
+    const name=`${S.brand.name||'브랜드'} ${S.aid||stamp()}`;
+    const cv=(await dx(['canvas','create',name,'--use',...DMF],'1/4 캔버스 만들기',job)).project||{};const pid=cv.projectId;
+    let ref='';const prods=[];for(const [k,[role,path]] of files.entries()){const id=(await dx(['resource','upload','--file',path,'--type','image','--project-id',pid,...DMF],`2/4 이미지 올리기 ${k+1}/${files.length}`,job)).resourceId;if(role==='ref')ref=id;else prods.push(id)}
+    const ids=[ref,...prods].filter(Boolean),count=$('dCount').value;
+    const base=['node','create','image','--project-id',pid,'--mode',ids.length?'i2i':'t2i','--model',DM_MODEL,'--ratio',S.ratio,'--resolution','2K','--count',count,...ids.flatMap(id=>['--ref','res:'+id]),'--title',`${S.aid||''} ${$('mHead').value.trim()||'광고 소재'}`.trim().slice(0,100),'--prompt',dreamPrompt(ref,prods),...DMF];
+    const nd=(await dx(base,'3/4 초안 저장(크레딧 없음)',job)).node?.nodeId;
+    const q=await dx(['node','quote','--project-id',pid,'--node-id',nd,...DMF],'4/4 크레딧 견적',job);const cr=q.totalMaxCredits??q.items?.[0]?.maxCredits;
+    if(cr==null)throw new Error('크레딧 견적을 받지 못했어요.');
+    showDreamFinal({final:{args:[...base,'--run','--wait','--timeout','10m','--credit-ceiling',String(cr)]},credit:`최대 ${cr}크레딧 (Dreamina 견적, 이보다 많으면 실행하지 않아요)`,summary:`캔버스 "${name}"에 이미지 ${ids.length}장을 올렸어요. GPT Image 2.6 · ${S.ratio} · 2K · ${count}장으로 만들어요.`,web:cv.webUrl},job,'');
   }catch(e){showErr('Dreamina 준비 실패: '+errMsg(e));status('준비 실패',true)}finally{busy(false)}
 }
-function showDreamFinal(r,job,goal,note=''){const D=S.dream;
-    S.prepared={dream:true,job,final:r.final,goal};
-    const f=r.final.args;
-    $('brief').hidden=false;$('brief').innerHTML=`${note?`<p style="margin:0 0 8px;color:var(--warn)">${para(note)}</p>`:''}<b>준비 완료 · dry-run 검증 통과</b><p class="note" style="margin:6px 0">${para(r.summary)}</p><b>승인하면 실행할 명령</b><code style="display:block;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(D.bin)} ${esc(f.map(a=>/\s/.test(a)?`"${a}"`:a).join(' '))}</code><span class="note">${para(r.final.why)}</span><p class="note"><b>예상 크레딧</b>: ${para(r.credit)}</p>`;
-    $('run').hidden=false;$('run').textContent='승인하고 생성 (Dreamina 크레딧)';status('명령과 예상 크레딧을 확인하고 승인해 주세요');
-}
+function showDreamFinal(r,job,goal,note=''){const D=S.dream;S.prepared={dream:true,job,final:r.final,goal,web:r.web};const f=r.final.args,pi=f.indexOf('--prompt');
+  $('brief').hidden=false;$('brief').innerHTML=`${note?`<p style="margin:0 0 8px;color:var(--warn)">${para(note)}</p>`:''}<b>준비 완료</b><p class="note" style="margin:6px 0">${para(r.summary)}</p><p style="margin:6px 0"><b>예상 크레딧</b> ${para(r.credit)}</p>${pi>=0?`<details><summary class="note">이미지 프롬프트 보기</summary><p class="note" style="white-space:pre-wrap">${esc(f[pi+1])}</p></details>`:''}`;
+  $('run').hidden=false;$('run').textContent='승인하고 생성 (Dreamina 크레딧)';status('예상 크레딧을 확인하고 승인해 주세요')}
+async function dlSpec(){const D=S.dream;if(D.dl!==undefined)return D.dl;D.dl=null;
+  try{const r=await desktop.childProcess.exec(`"${D.bin}" schema resource download --format json`,{timeout:30000});const d=JSON.parse(r.stdout)?.data;const sc=(d?.subcommands||[])[0]||{},fl=(sc.flags||[]).map(x=>x.name);
+    D.dl={id:fl.find(n=>/^(resource-id|id|resource)$/.test(n))||'',pos:!fl.some(n=>/^(resource-id|id|resource)$/.test(n))&&(sc.arguments||[]).length>0,out:fl.find(n=>/^(output|out|output-dir|out-dir|dir|dest|destination|path|to|directory)$/.test(n))||'',pid:fl.includes('project-id')}}catch(e){}
+  return D.dl}
 async function listImgs(dir,depth=0){const out=[];for(const f of await desktop.fs.readdir(dir).catch(()=>[])){const p=J(dir,f.name);if(f.isFile&&/\.(png|jpe?g|webp)$/i.test(f.name)&&!/^(reference|product_\d+)\./i.test(f.name))out.push({name:f.name,path:p});else if(!f.isFile&&depth<2)out.push(...await listImgs(p,depth+1))}return out}
 async function dreamRun(){
-  const P=S.prepared;if(!P?.dream)return;busy(true,'Dreamina 생성 중… 끝날 때까지 기다려요 (최대 10분)');$('run').hidden=true;$('brief').hidden=true;S.prepared=null;
-  const o=await runCap(P.final.args,P.job);
-  if(o.code===2){/* 인자 오류는 실행 전 거절이라 크레딧이 들지 않는다 → 원인을 찾아 고친 명령을 다시 승인받는다 */
-    busy(true,'생성 명령이 거절돼서 원인을 찾아 고치는 중…');
-    try{const r=await dreamAgent('plan',P.goal,P.job,`직전 최종 명령이 인자 오류(종료 코드 2)로 거절됐다.\n명령: ${P.final.args.join(' ')}\n출력: ${clip(slim(o.out),2000)}\n캔버스·업로드한 리소스·노드는 이미 있으니 재사용한다. 오류 메시지가 짧으면 같은 인자에 --dry-run을 붙여 진단 정보를 얻고, schema 규격과 대조해 원인(빠진 --mode·--model·--ratio·--resolution, 잘못된 하위 명령, edit/create 혼동 등)을 고친다.`,12);
-      showDreamFinal(r,P.job,P.goal,'처음 명령이 Dreamina에서 거절돼 고쳤어요. 크레딧은 쓰이지 않았어요. 고친 명령을 확인하고 다시 승인해 주세요.');busy(false);return}
-    catch(e){showErr('자동 수정 실패: '+errMsg(e))}}
-  if(o.code===0){busy(true,'결과 이미지를 내려받는 중…');try{await dreamFacts();await dreamAgent('fetch',`방금 실행한 생성의 결과 이미지 전부를 작업 폴더로 내려받기\n[생성 명령 출력]\n${clip(o.out,8000)}`,P.job,'',8)}catch(e){showErr('내려받기: '+errMsg(e))}}
+  const P=S.prepared;if(!P?.dream)return;busy(true,'Dreamina 생성 중… 끝날 때까지 기다려요 (보통 1~3분, 최대 10분)');$('run').hidden=true;$('brief').hidden=true;S.prepared=null;
+  let msg='';
+  try{const d=await dx(P.final.args,'Dreamina 생성 중… (보통 1~3분)',P.job);const pid=d.node?.projectId;
+    const res=(d.node?.resources||[]).filter(r=>/^(success|succeeded)$/i.test(r.status||''));
+    if(!res.length)msg='생성은 접수됐지만 아직 결과가 없어요. Dreamina 캔버스에서 확인해 주세요.';
+    else{const sp=await dlSpec();
+      for(const [i,r] of res.entries()){const a=['resource','download'];if(sp?.pos||!sp?.id)a.push(r.resourceId);else a.push('--'+sp.id,r.resourceId);if(sp?.out)a.push('--'+sp.out,P.job);if(sp?.pid&&pid)a.push('--project-id',pid);a.push(...DMF);
+        try{await dx(a,`결과 내려받기 ${i+1}/${res.length}`,P.job)}catch(e){log('\n'+errMsg(e)+'\n')}}}
+  }catch(e){msg=errMsg(e)}
   const files=await listImgs(P.job);
   for(const f of files){let img='';try{const b64=await desktop.fs.readFile(f.path,'base64');const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ext=f.name.split('.').pop().toLowerCase().replace('jpg','jpeg');img=await saveImgBlob(new Blob([u],{type:'image/'+ext}))||`data:image/${ext};base64,${b64}`}catch(e){}
     await saveGen('dr_'+stamp()+'_'+f.name.replace(/\W/g,''),{engine:'dreamina',aid:S.aid,status:'succeeded',ratio:S.ratio,headline:$('mHead').value,sub:$('mSub').value,img,path:f.path,createdAt:new Date().toISOString()}).catch(()=>{})}
-  busy(false);status(files.length?`Dreamina 소재 ${files.length}장 완료`:o.code===0?'결과 이미지를 찾지 못했어요. Dreamina 캔버스나 결과 폴더를 확인해 주세요.':'생성이 멈췄어요. 실행 기록을 확인해 주세요.',!files.length);
+  busy(false);
+  if(files.length)status(`Dreamina 소재 ${files.length}장 완료`);
+  else{status('결과 이미지를 앱으로 가져오지 못했어요',true);showErr(`${msg||'생성은 끝났지만 결과 파일을 내려받지 못했어요.'}${P.web?`\nDreamina 캔버스에서 바로 볼 수 있어요: ${P.web}`:''}`)}
 }
 function busy(on,t){S.busy=on;['prep','run','genPlans','refSearch'].forEach(i=>$(i)&&($(i).disabled=on));if(t)status(t)}
 
