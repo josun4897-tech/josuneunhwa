@@ -572,18 +572,31 @@ function dreamCheck(a,phase){
 function runCap(args,cwd){return new Promise(res=>{let out='';log(`\n$ ${S.dream.bin} ${args.map(x=>/\s/.test(x)?`"${x}"`:x).join(' ')}\n`);const p=desktop.childProcess.spawn(S.dream.bin,args,{cwd});
   const on=c=>{const t=String(c);out+=t;log(t)};p.stdout.on('data',on);p.stderr.on('data',on);p.on('error',e=>{log('\n[실행 오류] '+e.message+'\n');res({code:-1,out:out+'\n'+e.message})});p.on('exit',c=>{log(`\n[종료 코드 ${c}]\n`);res({code:c,out})})})}
 const clip=(t,n)=>t.length>n?t.slice(0,n)+`\n…(${t.length-n}자 생략)`:t;
+/* JSON 출력에서 결과 스키마 같은 큰 덩어리를 빼고 짧게 만든다 */
+const BIG=new Set(['successData','dryRunData','successMeta','updateRecommendation','installCommands']);
+function slim(t){const x=String(t||'').trim();try{const j=JSON.parse(x);return JSON.stringify(j,(k,v)=>BIG.has(k)?undefined:v)}catch(e){return x}}
+/* schema 출력의 플래그 목록을 한 줄씩으로 요약 */
+function flagSum(j){const out=[];const walk=(o,path)=>{if(!o||typeof o!=='object')return;if(Array.isArray(o.flags)&&o.name)out.push(`[${path} ${o.name}] ${o.summary||''}\n`+o.flags.map(f=>`  --${f.name} (${f.type}${f.required?', 필수':''}${f.default!=null?', 기본 '+f.default:''}): ${String(f.description||'').slice(0,160)}${f.constraints?' | '+String(f.constraints).slice(0,200):''}`).join('\n'));for(const s of (o.subcommands||[]))walk(s,path)};
+  const d=j?.data||j;walk({name:'공통 플래그',flags:d.globalFlags||[]},'');(d.subcommands||[]).forEach(s=>walk(s,d.command||''));return out.join('\n')}
+function modelSum(j){return (j?.data?.items||[]).map(m=>`${m.model} (${m.displayName}): `+(m.modes||[]).map(md=>`${md.name}[`+md.flags.map(f=>`${f.flag}${f.values?'='+f.values.join('/'):''}${f.min!=null?` ${f.min}~${f.max}`:''}${f.required?'*':''}`).join(' ')+` 참조 ${md.references?.min??0}~${md.references?.max??0}장]`).join(' ')).join('\n')}
+async function dreamFacts(){const D=S.dream;if(D.facts)return D.facts;const run=async a=>{try{const r=await desktop.childProcess.exec(`"${D.bin}" ${a}`,{timeout:60000});return r.code===0?(r.stdout||''):''}catch(e){return ''}};
+  const parts=[];for(const c of ['node create image','resource upload','resource get','resource download','node get']){const t=await run(`schema ${c} --format json`);try{const f=flagSum(JSON.parse(t));if(f)parts.push(f)}catch(e){}}
+  try{const m=modelSum(JSON.parse(await run('model ls --type image --format json')));if(m)parts.push('[이미지 모델: 플래그=허용값, 숫자 범위, *필수]\n'+m)}catch(e){}
+  return D.facts=parts.join('\n\n')}
 async function dreamAgent(phase,goal,job,ctx,max){
   const D=S.dream,hist=[];
   for(let i=0;i<max;i++){
-    const h=hist.map((x,k)=>`#${k+1} ${x.args.join(' ')}\n→ ${x.code===null?'거부됨: '+x.out:`종료 코드 ${x.code}\n${clip(x.out,k>=hist.length-2?7000:1200)}`}`).join('\n\n');
+    const h=hist.map((x,k)=>`#${k+1} ${x.args.join(' ')}\n→ ${x.code===null?'거부됨: '+x.out:`종료 코드 ${x.code}\n${clip(slim(x.out),k>=hist.length-2?6000:1000)}`}`).join('\n\n');
     const prompt=`너는 Dreamina CLI(${D.bin}) 운영자다. 한 번에 명령 하나만 정하고, 실행 결과를 본 뒤 다음을 정한다. 근거는 스킬 문서, --help, schema, 앞 단계 출력뿐이다. 문서에 없는 명령·플래그는 지어내지 않는다. 모르면 먼저 '<명령> --help'나 'schema <명령>'으로 확인한다.
 규칙: 인자 배열만(실행 파일 이름·셸 문법·따옴표 없이). 자리표시(<...>) 금지, 앞 출력의 실제 ID·값을 그대로 쓴다. 가능하면 --format json --non-interactive. --yes 금지. 삭제·승인(confirm)·로그아웃 금지.
 ${phase==='plan'?`이번 단계: 크레딧을 쓰지 않는 준비만 한다(브리핑·모델 확인·캔버스 확인/생성·이미지 업로드·--dry-run 검증·견적 조회 등). 모든 값이 확정되면 크레딧을 쓰는 최종 생성 명령 하나를 final로 낸다.
 final 조건: 실제 ID만, --run --wait --non-interactive --format json 포함. 견적을 알면 --credit-ceiling에 그 값을 넣는다. 레퍼런스·제품 이미지는 업로드로 받은 리소스 ID를 --ref(또는 문서가 정한 방식)로 연결한다.`:`이번 단계: 방금 끝난 생성의 결과 이미지를 작업 폴더(${job})에 내려받는다. 크레딧을 쓰는 명령은 금지. 다 받았으면 done.`}
 [작업 폴더] ${job}
 [목표] ${goal}
-${ctx?`[참고] ${ctx}\n`:''}[스킬 문서]
-${clip(D.skill||'(없음)',12000)}
+${ctx?`[참고] ${ctx}\n`:''}[명령 규격 — 앱이 schema·model ls로 미리 읽은 것. 이걸로 충분하면 --help·schema를 다시 부르지 않는다]
+${clip(D.facts||'(없음)',14000)}
+[스킬 문서]
+${clip(D.skill||'(없음)',9000)}
 [--help]
 ${clip(D.help||'',4000)}
 [지금까지 실행한 명령과 출력]
@@ -591,7 +604,7 @@ ${h||'(아직 없음)'}
 JSON만 출력. 다음 명령: {"next":{"args":["..."],"why":"한국어 한 줄"}}
 ${phase==='plan'?'준비 완료: {"done":true,"final":{"args":["..."],"why":"한국어 한 줄"},"credit":"예상 크레딧과 근거(모르면 모른다고)","summary":"준비한 내용 한국어 2~3문장"}':'내려받기 완료: {"done":true,"summary":"한국어 한 줄"}'}
 진행 불가(로그인 필요 등): {"fail":"마케터에게 보여 줄 한국어 이유와 해결 방법"}`;
-    const r=await sample.json(prompt,{modelTier:'complex'});
+    let r;try{r=await sample.json(prompt,{modelTier:'complex'})}catch(e){if(!/json/i.test(String(e?.code||e?.message||'')))throw e;r=await sample.json(prompt+'\n\n주의: 설명 없이 JSON 객체 하나만 출력한다.',{modelTier:'complex'})}
     if(r?.fail)throw new Error(r.fail);
     if(r?.done){if(phase==='plan'){const why=dreamCheck(r.final?.args,'final');if(why||!r.final.args.includes('--run')){hist.push({args:r.final?.args||['(final)'],code:null,out:why||'final에는 --run이 있어야 해요'});continue}}return {...r,hist}}
     const a=r?.next?.args,why=dreamCheck(a,phase);
@@ -616,7 +629,8 @@ async function dreamPlan(){
 - 지침: ${$('mInst').value||'없음'}
 - 캔버스 이름: ${(S.brand.name||'브랜드')} ${S.aid||''}
 프롬프트 문장은 영어로, 이미지에 넣을 한국어 카피는 원문 그대로. 이미지 파일이 있으면 i2i, 없으면 t2i.`;
-    const r=await dreamAgent('plan',goal,job,'',14);
+    status('Dreamina 명령 규격을 읽는 중…');await dreamFacts();
+    const r=await dreamAgent('plan',goal,job,'',20);
     S.prepared={dream:true,job,final:r.final,goal};
     const f=r.final.args;
     $('brief').hidden=false;$('brief').innerHTML=`<b>준비 완료</b><p class="note" style="margin:6px 0">${para(r.summary)}</p><b>승인하면 실행할 명령</b><code style="display:block;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(D.bin)} ${esc(f.map(a=>/\s/.test(a)?`"${a}"`:a).join(' '))}</code><span class="note">${para(r.final.why)}</span><p class="note"><b>예상 크레딧</b>: ${para(r.credit)}</p>`;
@@ -627,7 +641,7 @@ async function listImgs(dir,depth=0){const out=[];for(const f of await desktop.f
 async function dreamRun(){
   const P=S.prepared;if(!P?.dream)return;busy(true,'Dreamina 생성 중… 끝날 때까지 기다려요 (최대 10분)');$('run').hidden=true;$('brief').hidden=true;S.prepared=null;
   const o=await runCap(P.final.args,P.job);
-  if(o.code===0){busy(true,'결과 이미지를 내려받는 중…');try{await dreamAgent('fetch',`방금 실행한 생성의 결과 이미지 전부를 작업 폴더로 내려받기\n[생성 명령 출력]\n${clip(o.out,8000)}`,P.job,'',8)}catch(e){showErr('내려받기: '+errMsg(e))}}
+  if(o.code===0){busy(true,'결과 이미지를 내려받는 중…');try{await dreamFacts();await dreamAgent('fetch',`방금 실행한 생성의 결과 이미지 전부를 작업 폴더로 내려받기\n[생성 명령 출력]\n${clip(o.out,8000)}`,P.job,'',8)}catch(e){showErr('내려받기: '+errMsg(e))}}
   const files=await listImgs(P.job);
   for(const f of files){let img='';try{const b64=await desktop.fs.readFile(f.path,'base64');const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ext=f.name.split('.').pop().toLowerCase().replace('jpg','jpeg');img=await saveImgBlob(new Blob([u],{type:'image/'+ext}))||`data:image/${ext};base64,${b64}`}catch(e){}
     await saveGen('dr_'+stamp()+'_'+f.name.replace(/\W/g,''),{engine:'dreamina',aid:S.aid,status:'succeeded',ratio:S.ratio,headline:$('mHead').value,sub:$('mSub').value,img,path:f.path,createdAt:new Date().toISOString()}).catch(()=>{})}
@@ -848,7 +862,7 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').hidde
   else if(t.id==='dInstall')desktop.install.request().catch(()=>{});
   else if(t.id==='dPerm')desktop.permissions?.manage?.().then(()=>location.reload()).catch(()=>{});
   else if(t.id==='dOpen')desktop.shell.openPath(S.dream.out).catch(()=>{});
-  else if(t.id==='dRecheck')dreamInit();
+  else if(t.id==='dRecheck'){S.dream.facts='';dreamInit()}
   else if(t.id==='dLogin'){const p=desktop.pty.spawn(undefined,[],{cols:120,rows:30});$('logSec').hidden=false;log('\n[로그인] 브라우저가 열리면 Dreamina 계정으로 로그인해 주세요.\n');p.onData(d=>log(d.replace(/\x1b\[[0-9;?]*[A-Za-z]/g,'')));p.write(`& "${S.dream.bin}" auth login; exit\r`);p.onExit(()=>dreamInit())}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='pRoas')renderResults();if(/^m[A-Z]/.test(t.id)||t.id==='refUrl')invalidate();if(t.closest('#t-event .two'))calc()});
