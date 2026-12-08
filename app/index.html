@@ -500,9 +500,17 @@ async function snipitPrepare(){
   const args={my_brand_id:$('sBrand').value,target_audience:$('mAud').value.trim()||'일반 고객',target_country:'KR',headline:$('mHead').value.trim(),background:$('mBg').value.trim().slice(0,120),aspect_ratio:S.ratio,subcopy:[$('mSub').value.trim()].filter(Boolean),user_instructions:[...$('mInst').value.split('\n').map(s=>s.trim()).filter(Boolean),`브랜드 톤: ${S.brand.tone}`],...r};
   if($('mCta').value.trim())args.cta=$('mCta').value.trim();if(S.picks.length)args.product_shots=S.picks;
   busy(true,'제작안 준비 중… (레퍼런스 분석에 수십 초 걸릴 수 있어요)');
-  try{const d=(await call('prepare_image_generation',args)).data||{},b=d.brief||{};
+  let dropped=[];
+  try{let res;try{res=await call('prepare_image_generation',args)}catch(e){
+      /* 레퍼런스에 문구 자리가 없으면(422) 그 역할을 비우고 한 번 다시 준비한다 */
+      const t=String(e?.message||'')+' '+(typeof e?.data==='string'?e.data:JSON.stringify(e?.data||''));
+      const none=[...t.matchAll(/(headline|subcopy|cta)\s*:\s*자리\s*없음/g)].map(m=>m[1]);
+      if(!none.length)throw e;dropped=[...new Set(none)];
+      for(const k of dropped){if(k==='headline')args.headline='';else if(k==='subcopy')args.subcopy=[];else delete args.cta}
+      status('레퍼런스에 문구 자리가 없어 문구를 빼고 다시 준비 중…');res=await call('prepare_image_generation',args)}
+    const d=res.data||{},b=d.brief||{};
     S.prepared={id:d.generation_id,credits:d.estimated_credits,model:d.model?.display_name||'',args};
-    $('brief').hidden=false;$('brief').innerHTML=`<b>제작안</b> · ${esc(S.prepared.model)} · ${esc(b.width_px)}×${esc(b.height_px)} · 제품컷 ${esc((b.product_shots||[]).length)}/${esc(b.reference_product_slots??'-')}자리 · 로고 ${b.includes_logo?'포함':'없음'}<br>메인 카피: ${esc(b.headline)}${(b.subcopy||[]).length?`<br>추가 카피: ${esc(b.subcopy.join(' / '))}`:''}<br><span class="note">${fmtT(d.expires_at)}까지 유효 · 예상 ${esc(d.estimated_credits)}크레딧, 생성에 성공했을 때만 차감</span>`;
+    $('brief').hidden=false;$('brief').innerHTML=`<b>제작안</b> · ${esc(S.prepared.model)} · ${esc(b.width_px)}×${esc(b.height_px)} · 제품컷 ${esc((b.product_shots||[]).length)}/${esc(b.reference_product_slots??'-')}자리 · 로고 ${b.includes_logo?'포함':'없음'}<br>메인 카피: ${esc(b.headline)}${(b.subcopy||[]).length?`<br>추가 카피: ${esc(b.subcopy.join(' / '))}`:''}<br>${dropped.length?`<br><span class="note" style="color:var(--warn)">이 레퍼런스에는 ${dropped.map(k=>({headline:'메인 카피',subcopy:'추가 카피',cta:'버튼 문구'})[k]).join('·')} 자리가 없어서 그 문구는 빼고 만들어요.\n문구가 꼭 들어가야 하면 글자가 보이는 레퍼런스를 골라 주세요.</span>`:''}<br><span class="note">${fmtT(d.expires_at)}까지 유효 · 예상 ${esc(d.estimated_credits)}크레딧, 생성에 성공했을 때만 차감</span>`;
     $('run').hidden=false;$('run').textContent=`승인하고 생성 · ${d.estimated_credits}크레딧`;status('제작안을 확인하고 승인해 주세요');
   }catch(e){showErr(errMsg(e));status('준비 실패',true)}finally{busy(false)}
 }
