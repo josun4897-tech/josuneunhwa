@@ -138,6 +138,37 @@ code{overflow-wrap:anywhere;font-size:13px}
 .learn.off{opacity:.45}
 .learn p{margin:6px 0 0;font-size:15px;line-height:1.65}
 .empty{padding:36px 24px;text-align:center;color:var(--mute);background:var(--sf2);border-radius:16px;line-height:1.7;font-size:15px}
+.bnav{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:12px;padding:12px 0;margin:4px 0 8px}
+.bnav .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.bnav .chips::-webkit-scrollbar{display:none}
+.bnav .chips button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--sf);color:var(--ink2);font:500 14px/1 "Noto Sans KR",system-ui,sans-serif;padding:9px 14px 9px 10px;cursor:pointer;white-space:nowrap}
+.bnav .chips i,.colh i{font-style:normal;font-size:11px;font-weight:700;min-width:20px;height:20px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;background:var(--card);color:var(--mute);box-sizing:border-box}
+.bnav .chips button.on{background:var(--blueT);color:var(--blue)}.bnav .chips button.on i{background:var(--blue);color:#fff}
+.bnav .ctl{display:flex;gap:6px;flex:none;align-items:center}
+.arr{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.board{position:relative;display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;--g:calc(max(0px,(100vw - 1200px)/2) + max(5vw,20px));margin-inline:calc(50% - 50vw);padding:6px var(--g) 24px;scroll-padding-inline:var(--g);scrollbar-width:thin;overscroll-behavior-x:contain}
+.board .contents{display:contents}
+.col{flex:0 0 min(86vw,clamp(320px,26vw,380px));scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 22px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.col.plan.rec{padding:23px 21px}
+.colh{display:flex;align-items:center;gap:10px}.colh h2{margin:0;font-size:18px;line-height:1.4;letter-spacing:-.02em}
+.colh i{background:var(--blueT);color:var(--blue);min-width:24px;height:24px;font-size:12px}
+.col .sub{margin:-8px 0 0}
+.col .lead{margin:0;font-size:17px;font-weight:700;line-height:1.55;letter-spacing:-.02em}
+.col .cap{margin:6px 0 -4px;font-size:13px;font-weight:600;color:var(--mute)}
+.it{background:var(--sf2);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.65}
+.it.hi{background:var(--blueT)}
+.it h4{margin:0 0 6px;font-size:15px;line-height:1.45;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.it p{margin:0}.it p+p{margin-top:6px}
+.kv{margin:6px 0 0;display:grid;gap:8px}.kv dt{font-size:12px;font-weight:600;color:var(--mute)}.kv dd{margin:-6px 0 0}
+.num{font-variant-numeric:tabular-nums}
+.swot.one{grid-template-columns:minmax(0,1fr)}
+.todo{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:10px}
+.todo li{counter-increment:t;display:flex;gap:12px;align-items:baseline;background:var(--sf2);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6}
+.todo li::before{content:counter(t);flex:none;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;transform:translateY(-1px)}
+.refs.sm{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+.board.v{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));overflow:visible;margin-inline:0;padding:6px 0 24px;scroll-snap-type:none}
+.board.v .col{scroll-margin-top:72px}
+.bnav:has(+.board.v) .arr{display:none}
 details summary{cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:1000px){.grid,.calc{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none}}
@@ -155,6 +186,8 @@ nav#tabs{display:none}.aidm{display:block}
 .verdict{padding:24px 22px;border-radius:20px}
 .swot{grid-template-columns:minmax(0,1fr)}
 .plan dl{grid-template-columns:minmax(0,1fr)}.plan dt{margin-top:4px}
+.bnav .ctl .b{display:none}.arr{display:none}
+.col{padding:22px 18px}
 header{align-items:flex-start}
 }
 </style>
@@ -381,14 +414,13 @@ JSON만 출력: {"recommend":0,"plans":[{"name":"","intent":"","target":"","offe
     S.plans=r.plans.slice(0,3).map((p,i)=>({...p,rec:i===(+r.recommend||0)}));renderPlans();$('planNote').textContent='하나를 골라 제작으로 넘기세요. 수정 요청은 브리프를 고쳐 다시 받으면 돼요.';
   }catch(e){$('planNote').textContent='기획안 생성 실패: '+errMsg(e)}finally{$('genPlans').disabled=false}
 }
-function renderPlans(){$('plans').innerHTML=planCards();if(S.tab==='diag'&&$('dPlans'))$('dPlans').innerHTML=planCards()}
-function planCards(){
-  return S.plans.length?`<div class="plans">${S.plans.map((p,i)=>{const mix=(p.mix||[]).filter(m=>+m.amount>0),tot=mix.reduce((a,m)=>a+ +m.amount,0)||1;
-  return `<article class="plan${p.rec?' rec':''}"><div class="row" style="justify-content:space-between"><span class="tag${p.rec?' bad':''}">${p.rec?'AI 추천':'안 '+(i+1)}</span><span class="note">${para(p.kpi)}</span></div><h3>${para(p.name)}</h3><p class="note" style="margin:0">${para(p.intent)}</p>
+function renderPlans(){$('plans').innerHTML=planCards();if($('dPlans'))$('dPlans').innerHTML=planCols()}
+function planCard(p,i,col){const mix=(p.mix||[]).filter(m=>+m.amount>0),tot=mix.reduce((a,m)=>a+ +m.amount,0)||1;
+  return `<article class="plan${col?' col':''}${p.rec?' rec':''}"${col?` id="bc-p${i}"`:''}>${col?`<div class="colh"><i>8-${i+1}</i><h2>추천 프로모션 ${i+1}안</h2></div>`:''}<div class="row" style="justify-content:space-between"><span class="tag${p.rec?' bad':''}">${p.rec?'AI 추천':'안 '+(i+1)}</span><span class="note">${para(p.kpi)}</span></div><h3>${para(p.name)}</h3><p class="note" style="margin:0">${para(p.intent)}</p>
   <div class="mix">${mix.map(m=>`<i title="${esc(m.channel)}" style="width:${(+m.amount/tot*100).toFixed(1)}%;background:${CHC[m.channel]||'var(--mute)'}"></i>`).join('')}</div>
   <dl>${mix.map(m=>`<dt>${para(m.channel)}</dt><dd><b>${won(+m.amount)}</b> · ${para(m.why)}</dd>`).join('')}<dt>타겟</dt><dd>${para(p.target)}</dd><dt>혜택</dt><dd>${para(p.offer)}</dd><dt>카피</dt><dd><b>${para(p.headline)}</b><br>${para(p.subcopy)} · ${para(p.cta)}</dd><dt>리스크</dt><dd>${para(p.risk)}</dd></dl>
-  <button class="b pri sm" data-use="${i}" style="margin-top:auto">이 안으로 제작 →</button></article>`}).join('')}</div>`:'';
-}
+  <button class="b pri sm" data-use="${i}" style="margin-top:auto">이 안으로 제작 →</button></article>`}
+function planCards(){return S.plans.length?`<div class="plans">${S.plans.map((p,i)=>planCard(p,i)).join('')}</div>`:''}
 function usePlan(i){const p=S.plans[i];if(!p)return;setAid(newAid());
   $('mAud').value=p.target||'';$('mHead').value=(p.headline||'').slice(0,50);$('mSub').value=(p.subcopy||'').slice(0,100);$('mCta').value=(p.cta||'').slice(0,40);$('mBg').value=(p.background||'').slice(0,120);$('refQ').value=p.ref_query||'';
   if(db)db.collection('actions').doc(S.aid).set({aid:S.aid,name:p.name,plan:p,product:$('pProduct').value,budget:num('pBudget'),from:$('pFrom').value,to:$('pTo').value,createdAt:new Date().toISOString()}).catch(()=>{});
@@ -662,21 +694,35 @@ function applyResearch(R){
 }
 const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
 function renderResearch(R){
-  const ev=R.evidence||{};
+  const ev=R.evidence||{},sum=(R.settings||[]).reduce((a,x)=>a+(+x.monthly||0),0);
+  const it=(h,b)=>`<div class="it">${h?`<h4>${h}</h4>`:''}${b}</div>`;
+  const kv=a=>`<dl class="kv">${a.filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const cols=[
+   ['brand','브랜딩','',`<p class="lead">${para(R.branding?.positioning)}</p>${it('브랜드 약속',para(R.branding?.promise))}${(R.branding?.pillars||[]).length?`<div><p class="cap">메시지 기둥</p><div class="row">${R.branding.pillars.map(p=>`<span class="tag blue">${para(p)}</span>`).join('')}</div></div>`:''}`],
+   ['swot','SWOT','',`<div class="swot one">${[['s','강점'],['w','약점'],['o','기회'],['t','위협']].map(([k,n])=>`<div class="${k}"><h3>${n}</h3><ul>${li(R.swot?.[k])}</ul></div>`).join('')}</div>`],
+   ['psy','소비자 심리 · 마케팅 법칙','',`${(R.psychology||[]).length?`<p class="cap">소비자 심리</p>${R.psychology.map(p=>it(para(p.principle),`<p class="note">${para(p.why)}</p><p>${para(p.apply)}</p>`)).join('')}`:''}${(R.laws||[]).length?`<p class="cap">마케팅 법칙</p>${R.laws.map(l=>it(para(l.law),`<p>${para(l.apply)}</p>`)).join('')}`:''}`],
+   ['target','타겟 · 목적 · 구매 의도','',`<div class="it hi"><p class="cap">목적</p><p class="lead">${para(R.objective?.primary)}</p>${R.objective?.kpi?`<p><b>KPI</b> ${para(R.objective.kpi)}</p>`:''}${R.objective?.why?`<p class="note">${para(R.objective.why)}</p>`:''}</div>${(R.personas||[]).map(p=>it(`${para(p.name)} <span class="tag">${para(p.stage)}</span>`,`${p.who?`<p class="note">${para(p.who)}</p>`:''}${kv([['구매 의도',para(p.intent)],['망설임·해법',para(p.trigger)],['메시지',para(p.message)]])}`)).join('')}`],
+   ['media','매체 세팅 추천','승인 후 각 광고 관리자에 입력하세요',`${sum?`<div class="it hi"><p class="cap">월 예산 합계</p><p class="lead num">${won(sum)}</p></div>`:''}${(R.settings||[]).map(x=>it(`${para(x.channel)}${x.objective?` <span class="tag blue">${para(x.objective)}</span>`:''}`,kv([['월 예산',`<b class="num">${won(+x.monthly||0)}</b>`],['타겟팅',para(x.audience)],['소재',para(x.creative)],['입찰',para(x.bidding)],['메모',para(x.note)]]))).join('')}`],
+   ['comp','경쟁사 리서치','',`${(R.competitors||[]).map(c=>{const e=(ev.comps||[]).find(x=>x.name===c.name);return it(`${para(c.name)}${e?.found?` <span class="tag">게재 ${para(e.ads)}개</span>`:''}`,kv([['광고 각도',para(c.angle)],['빈틈',para(c.gap)],['우리 대응',`<b>${para(c.counter)}</b>`]]))}).join('')}${(R.ads||[]).some(a=>/^data:image\//.test(a.img))?`<p class="cap">수집한 경쟁 광고</p><div class="refs sm">${R.ads.filter(a=>/^data:image\//.test(a.img)).map(a=>`<div class="ref"><img src="${esc(a.img)}" alt=""><p><b>${para(a.who)}</b> ${para(a.txt)}</p></div>`).join('')}</div>`:''}`],
+   ['week','이번 주 할 일','순서대로 진행하세요',`<ol class="todo">${(R.first_week||[]).map(x=>`<li>${para(x)}</li>`).join('')}</ol>`]
+  ];
+  const n=S.plans.length,chips=[...cols.map((c,i)=>[c[0],i+1,c[1].split(' · ')[0]]),...S.plans.map((p,i)=>['p'+i,`8-${i+1}`,`${i+1}안`])];
+  let mode='h';try{mode=localStorage.getItem('boardMode')||'h'}catch(e){}
   $('dOut').innerHTML=`<div class="verdict"><h2>${para(R.summary)}</h2><p>${para(R.host)} · 근거: 사이트 본문 ${ev.site?'읽음':'못 읽음'} · 우리 몰 광고 ${ev.storeAds??'수집 안 됨'}${ev.storeAds!=null?'개':''} · 경쟁사 ${(ev.comps||[]).length}곳 · 경쟁 광고 ${ev.ads||0}개 · ${fmtT(R.createdAt)}</p></div>
-  <div class="grid"><div>
-  <div class="sec"><h2>SWOT</h2><div class="body"><div class="swot"><div class="s"><h3>강점</h3><ul>${li(R.swot.s)}</ul></div><div class="w"><h3>약점</h3><ul>${li(R.swot.w)}</ul></div><div class="o"><h3>기회</h3><ul>${li(R.swot.o)}</ul></div><div class="t"><h3>위협</h3><ul>${li(R.swot.t)}</ul></div></div></div></div>
-  <div class="sec"><h2>타겟 · 목적 · 구매 의도</h2><div class="body"><p style="margin-top:0"><b>목적</b> ${para(R.objective?.primary)} · <b>KPI</b> ${para(R.objective?.kpi)}<br><span class="note">${para(R.objective?.why)}</span></p>
-  <div class="tbl"><table><thead><tr><th>타겟</th><th>단계</th><th>의도</th><th>망설임과 해법</th><th>메시지</th></tr></thead><tbody>${(R.personas||[]).map(p=>`<tr><td><b>${para(p.name)}</b><br><span class="note">${para(p.who)}</span></td><td><span class="tag">${para(p.stage)}</span></td><td>${para(p.intent)}</td><td>${para(p.trigger)}</td><td>${para(p.message)}</td></tr>`).join('')}</tbody></table></div></div></div>
-  <div class="sec"><h2>매체 세팅 추천 <em>승인 후 각 광고 관리자에 입력하세요</em></h2><div class="body"><div class="tbl"><table><thead><tr><th>매체</th><th>캠페인 목표</th><th>월 예산</th><th>타겟팅</th><th>소재</th><th>입찰·최적화</th></tr></thead><tbody>${(R.settings||[]).map(s=>`<tr><td><b>${para(s.channel)}</b></td><td>${para(s.objective)}</td><td class="n">${won(+s.monthly||0)}</td><td>${para(s.audience)}</td><td>${para(s.creative)}</td><td>${para(s.bidding)}${s.note?`<br><span class="note">${para(s.note)}</span>`:''}</td></tr>`).join('')}</tbody></table></div></div></div>
-  </div><div>
-  <div class="sec"><h2>브랜딩</h2><div class="body"><p style="margin-top:0;font-size:16px"><b>${para(R.branding?.positioning)}</b></p><p class="note">약속: ${para(R.branding?.promise)}</p><div class="row">${(R.branding?.pillars||[]).map(p=>`<span class="tag blue">${para(p)}</span>`).join('')}</div></div></div>
-  <div class="sec"><h2>소비자 심리 · 마케팅 법칙</h2><div class="body"><div class="cards">${(R.psychology||[]).map(p=>`<article><h3>${para(p.principle)}</h3><p class="note" style="margin:0 0 4px">${para(p.why)}</p>${para(p.apply)}</article>`).join('')}${(R.laws||[]).map(l=>`<article><h3>${para(l.law)}</h3>${para(l.apply)}</article>`).join('')}</div></div></div>
-  <div class="sec"><h2>경쟁사 리서치</h2><div class="body"><div class="tbl"><table><thead><tr><th>경쟁사</th><th>광고 각도</th><th>빈틈</th><th>우리 대응</th></tr></thead><tbody>${(R.competitors||[]).map(c=>{const e=(ev.comps||[]).find(x=>x.name===c.name);return `<tr><td><b>${para(c.name)}</b>${e?.found?`<br><span class="note">게재 중 ${para(e.ads)}개</span>`:''}</td><td>${para(c.angle)}</td><td>${para(c.gap)}</td><td>${para(c.counter)}</td></tr>`}).join('')}</tbody></table></div>
-  ${(R.ads||[]).some(a=>a.img)?`<div class="refs">${R.ads.filter(a=>/^data:image\//.test(a.img)).map(a=>`<div class="ref"><img src="${esc(a.img)}" alt=""><p><b>${para(a.who)}</b> ${para(a.txt)}</p></div>`).join('')}</div>`:''}</div></div>
-  <div class="sec"><h2>이번 주 할 일</h2><div class="body"><ol style="margin:0;padding-left:20px">${li(R.first_week)}</ol></div></div>
-  </div></div>
-  <div class="sec"><h2>추천 프로모션 3안 <em>"이 안으로 제작"을 누르면 액션 ID가 생기고 제작 탭으로 넘어가요</em></h2><div class="body" id="dPlans">${planCards()}</div></div>`;
+  <div class="bnav" id="bIdx"><div class="chips" role="tablist" aria-label="분석 결과 바로가기">${chips.map(([id,no,t])=>`<button data-col="${id}"><i>${no}</i>${esc(t)}</button>`).join('')}</div>
+  <div class="ctl"><button class="arr" data-arr="-1" aria-label="이전">‹</button><button class="arr" data-arr="1" aria-label="다음">›</button><button class="b sm" data-mode>${mode==='v'?'가로로 보기':'한 화면에 펼치기'}</button></div></div>
+  <div class="board${mode==='v'?' v':''}" id="board">${cols.map(([id,t,sub,b],i)=>`<section class="col" id="bc-${id}"><div class="colh"><i>${i+1}</i><h2>${t}</h2></div>${sub?`<p class="note sub">${sub}</p>`:''}${b}</section>`).join('')}
+  <div id="dPlans" class="contents">${planCols()}</div></div>`;
+  initBoard();
+}
+function planCols(){return S.plans.map((p,i)=>planCard(p,i,true)).join('')}
+function initBoard(){const bd=$('board'),nav=$('bIdx');if(!bd||!nav)return;
+  const chip=id=>nav.querySelector(`[data-col="${id}"]`);
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>chip(e.target.id.slice(3))?.classList.toggle('on',e.isIntersecting)),{root:bd.classList.contains('v')?null:bd,threshold:.55});bd.querySelectorAll('.col').forEach(c=>io.observe(c))}
+  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.col){const c=$('bc-'+b.dataset.col);if(!c)return;if(bd.classList.contains('v'))c.scrollIntoView({behavior:'smooth',block:'start'});else bd.scrollTo({left:c.offsetLeft-(parseFloat(getComputedStyle(bd).paddingLeft)||0),behavior:'smooth'})}
+    else if(b.dataset.arr){const w=(bd.querySelector('.col')?.offsetWidth||320)+16;bd.scrollBy({left:w*+b.dataset.arr,behavior:'smooth'})}
+    else if('mode' in b.dataset){const v=!bd.classList.contains('v');try{localStorage.setItem('boardMode',v?'v':'h')}catch(e){}renderResearch(S.research)}});
 }
 
 /* ---------- ⑥ 성과 ---------- */
