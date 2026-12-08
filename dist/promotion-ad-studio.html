@@ -647,26 +647,36 @@ async function dreamPlan(){
     const nd=(await dx(base,'3/4 초안 저장(크레딧 없음)',job)).node?.nodeId;
     const q=await dx(['node','quote','--project-id',pid,'--node-id',nd,...DMF],'4/4 크레딧 견적',job);const cr=q.totalMaxCredits??q.items?.[0]?.maxCredits;
     if(cr==null)throw new Error('크레딧 견적을 받지 못했어요.');
-    showDreamFinal({final:{args:[...base,'--run','--wait','--timeout','10m','--credit-ceiling',String(cr)]},credit:`최대 ${cr}크레딧 (Dreamina 견적, 이보다 많으면 실행하지 않아요)`,summary:`캔버스 "${name}"에 이미지 ${ids.length}장을 올렸어요. GPT Image 2.6 · ${S.ratio} · 2K · ${count}장으로 만들어요.`,web:cv.webUrl},job,'');
+    S.dreamTmp={pid,ups:ids};showDreamFinal({final:{args:[...base,'--run','--wait','--timeout','10m','--credit-ceiling',String(cr)]},credit:`최대 ${cr}크레딧 (Dreamina 견적, 이보다 많으면 실행하지 않아요)`,summary:`캔버스 "${name}"에 이미지 ${ids.length}장을 올렸어요. GPT Image 2.6 · ${S.ratio} · 2K · ${count}장으로 만들어요.`,web:cv.webUrl},job,'');
   }catch(e){showErr('Dreamina 준비 실패: '+errMsg(e));status('준비 실패',true)}finally{busy(false)}
 }
-function showDreamFinal(r,job,goal,note=''){const D=S.dream;S.prepared={dream:true,job,final:r.final,goal,web:r.web};const f=r.final.args,pi=f.indexOf('--prompt');
+function showDreamFinal(r,job,goal,note=''){const D=S.dream;S.prepared={dream:true,job,final:r.final,goal,web:r.web,...(S.dreamTmp||{})};const f=r.final.args,pi=f.indexOf('--prompt');
   $('brief').hidden=false;$('brief').innerHTML=`${note?`<p style="margin:0 0 8px;color:var(--warn)">${para(note)}</p>`:''}<b>준비 완료</b><p class="note" style="margin:6px 0">${para(r.summary)}</p><p style="margin:6px 0"><b>예상 크레딧</b> ${para(r.credit)}</p>${pi>=0?`<details><summary class="note">이미지 프롬프트 보기</summary><p class="note" style="white-space:pre-wrap">${esc(f[pi+1])}</p></details>`:''}`;
   $('run').hidden=false;$('run').textContent='승인하고 생성 (Dreamina 크레딧)';status('예상 크레딧을 확인하고 승인해 주세요')}
-async function dlSpec(){const D=S.dream;if(D.dl!==undefined)return D.dl;D.dl=null;
-  try{const r=await desktop.childProcess.exec(`"${D.bin}" schema resource download --format json`,{timeout:30000});const d=JSON.parse(r.stdout)?.data;const sc=(d?.subcommands||[])[0]||{},fl=(sc.flags||[]).map(x=>x.name);
-    D.dl={id:fl.find(n=>/^(resource-id|id|resource)$/.test(n))||'',pos:!fl.some(n=>/^(resource-id|id|resource)$/.test(n))&&(sc.arguments||[]).length>0,out:fl.find(n=>/^(output|out|output-dir|out-dir|dir|dest|destination|path|to|directory)$/.test(n))||'',pid:fl.includes('project-id')}}catch(e){}
-  return D.dl}
+/* schema에서 하위 명령의 ID 인자·출력 폴더·프로젝트 플래그 이름을 읽는다 */
+async function cmdSpec(cmd){const D=S.dream;D.spec=D.spec||{};if(cmd in D.spec)return D.spec[cmd];D.spec[cmd]=null;
+  try{const r=await desktop.childProcess.exec(`"${D.bin}" schema ${cmd} --format json`,{timeout:30000});const d=JSON.parse(r.stdout.slice(r.stdout.indexOf('{')))?.data;const sc=(d?.subcommands||[])[0]||{},fl=(sc.flags||[]).map(x=>x.name);const idf=fl.find(n=>/^(resource-id|id|resource)$/.test(n))||'';
+    D.spec[cmd]={id:idf,pos:!idf&&(sc.arguments||[]).length>0,out:fl.find(n=>/^(output|out|output-dir|out-dir|dir|dest|destination|path|to|directory)$/.test(n))||'',pid:fl.includes('project-id')}}catch(e){}
+  return D.spec[cmd]}
+function cmdArgs(cmd,sp,rid,pid,out){const a=cmd.split(' ');if(sp?.id)a.push('--'+sp.id,rid);else a.push(rid);if(out&&sp?.out)a.push('--'+sp.out,out);if(pid&&sp?.pid)a.push('--project-id',pid);return [...a,...DMF]}
+/* 출력 JSON 어디에 있든 resourceId와 상태를 모은다 */
+function findRes(j,skip){const m=new Map();const walk=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(walk);return}
+  if(typeof o.resourceId==='string'&&!skip.has(o.resourceId)){const st=String(o.status||o.state||'');const prev=m.get(o.resourceId);if(!prev||/success/i.test(st))m.set(o.resourceId,st)}
+  for(const v of Object.values(o))walk(v)};walk(j);return [...m].map(([id,st])=>({id,st}))}
+const OK_ST=/^(success|succeeded|done|completed)$/i,BAD_ST=/fail|error|cancel/i;
 async function listImgs(dir,depth=0){const out=[];for(const f of await desktop.fs.readdir(dir).catch(()=>[])){const p=J(dir,f.name);if(f.isFile&&/\.(png|jpe?g|webp)$/i.test(f.name)&&!/^(reference|product_\d+)\./i.test(f.name))out.push({name:f.name,path:p});else if(!f.isFile&&depth<2)out.push(...await listImgs(p,depth+1))}return out}
 async function dreamRun(){
   const P=S.prepared;if(!P?.dream)return;busy(true,'Dreamina 생성 중… 끝날 때까지 기다려요 (보통 1~3분, 최대 10분)');$('run').hidden=true;$('brief').hidden=true;S.prepared=null;
   let msg='';
-  try{const d=await dx(P.final.args,'Dreamina 생성 중… (보통 1~3분)',P.job);const pid=d.node?.projectId;
-    const res=(d.node?.resources||[]).filter(r=>/^(success|succeeded)$/i.test(r.status||''));
-    if(!res.length)msg='생성은 접수됐지만 아직 결과가 없어요. Dreamina 캔버스에서 확인해 주세요.';
-    else{const sp=await dlSpec();
-      for(const [i,r] of res.entries()){const a=['resource','download'];if(sp?.pos||!sp?.id)a.push(r.resourceId);else a.push('--'+sp.id,r.resourceId);if(sp?.out)a.push('--'+sp.out,P.job);if(sp?.pid&&pid)a.push('--project-id',pid);a.push(...DMF);
-        try{await dx(a,`결과 내려받기 ${i+1}/${res.length}`,P.job)}catch(e){log('\n'+errMsg(e)+'\n')}}}
+  try{const d=await dx(P.final.args,'Dreamina 생성 중… (보통 1~3분)',P.job);const pid=d.node?.projectId||P.pid;
+    let res=findRes(d,new Set(P.ups||[]));log(`\n[생성 결과 ID] ${res.map(r=>r.id+'('+(r.st||'?')+')').join(', ')||'없음'}\n`);
+    if(!res.length)msg='생성은 접수됐지만 결과 ID를 찾지 못했어요.';
+    else{const gs=await cmdSpec('resource get'),ds=await cmdSpec('resource download');
+      /* 아직 진행 중이면 최대 8분 동안 20초마다 상태 확인 */
+      for(let t=0;t<24&&res.some(r=>!OK_ST.test(r.st)&&!BAD_ST.test(r.st));t++){status(`Dreamina 생성 마무리 기다리는 중… (${t*20}초)`);await new Promise(r=>setTimeout(r,20000));
+        for(const r of res.filter(r=>!OK_ST.test(r.st)&&!BAD_ST.test(r.st))){const o=await runCap(cmdArgs('resource get',gs,r.id,pid),P.job);const j=jparse(o.out);const f=findRes(j,new Set()).find(x=>x.id===r.id);if(f?.st)r.st=f.st;else{const st=j?.data?.status||j?.data?.state||j?.data?.resource?.status;if(st)r.st=String(st)}}}
+      const ok=res.filter(r=>OK_ST.test(r.st));if(!ok.length)msg=`결과가 아직 준비되지 않았어요(상태: ${[...new Set(res.map(r=>r.st||'알 수 없음'))].join(', ')}).`;
+      for(const [i,r] of ok.entries()){try{await dx(cmdArgs('resource download',ds,r.id,pid,P.job),`결과 내려받기 ${i+1}/${ok.length}`,P.job)}catch(e){log('\n'+errMsg(e)+'\n');msg=errMsg(e)}}}
   }catch(e){msg=errMsg(e)}
   const files=await listImgs(P.job);
   for(const f of files){let img='';try{const b64=await desktop.fs.readFile(f.path,'base64');const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ext=f.name.split('.').pop().toLowerCase().replace('jpg','jpeg');img=await saveImgBlob(new Blob([u],{type:'image/'+ext}))||`data:image/${ext};base64,${b64}`}catch(e){}
