@@ -307,7 +307,8 @@ header{align-items:flex-start}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-const SV='snipit';
+/* 커넥터는 claude.ai에 표시되는 이름으로 찾는다 (영문 'snipit'이 아님) */
+const SV='스니핏';
 const CH=['메타','네이버','카카오','자사몰','쿠팡','유튜브'];
 const CHC={메타:'#2f5bff',네이버:'#1fae5b',카카오:'#e3b500',자사몰:'#e8412c',쿠팡:'#8a4dd6',유튜브:'#c0362c'};
 const RATIOS=['1:1','4:5','9:16','3:4','1.91:1','16:9'];
@@ -330,9 +331,15 @@ const call=async(tool,args)=>{try{return payload(await mcp.callTool(SV,tool,args
   /* 허용 창이 막 뜨지 못한 경우(retryable)는 읽기 호출만 한 번 다시 시도 */
   if(e?.retryable&&READS.has(tool)){await new Promise(r=>setTimeout(r,(e.retryAfterMs||1500)+Math.random()*500));return payload(await mcp.callTool(SV,tool,args,{cache:false}))}throw e}};
 /* 스니핏 허용 확인: 버튼을 누른 순간에만 묻는다 */
-async function askSnipit(extra=[]){if(!mcp)return false;if(!perms)return true;const st=await perms.request(['mcp:'+SV,...extra]);S.perm=st;const v=st['mcp:'+SV];if(v==='denied'||v==='unavailable'){$('snipitSt').textContent='허용 꺼짐';return false}if(!S.sBrands.length)await snipitInit();return true}
+/* 연결 점검: 커넥터가 이 계정에 있는지, 다시 로그인이 필요한지 */
+async function snipitCheck(){if(!mcp?.listTools)return 'ok';try{const r=await mcp.listTools(SV);const sv=(r?.servers||[])[0];
+  if(!sv){S.snipitWhy='이 계정에서 "스니핏" 커넥터를 찾지 못했어요. claude.ai 설정 → 커넥터에서 스니핏이 연결돼 있는지 확인해 주세요.';$('snipitSt').textContent='커넥터 없음';return 'missing'}
+  if(sv.authStatus==='needs_reauth'){S.snipitWhy='스니핏 로그인이 만료됐어요. claude.ai 설정 → 커넥터에서 스니핏을 다시 연결해 주세요.';$('snipitSt').textContent='재로그인 필요';return 'reauth'}
+  return 'ok'}catch(e){return 'ok'}}
+async function askSnipit(extra=[]){if(!mcp)return false;if((await snipitCheck())!=='ok')return false;if(!perms)return true;const st=await perms.request(['mcp:'+SV,...extra]);S.perm=st;const v=st['mcp:'+SV];if(v==='denied'||v==='unavailable'){$('snipitSt').textContent='허용 꺼짐';return false}if(!S.sBrands.length)await snipitInit();return true}
 const permBtn='<button class="b sm" data-perm="1">권한 설정 열기</button>';
 const errMsg=e=>{const c=e?.code,m=String(e?.message||e||'');
+  if(S.snipitWhy&&(c==='upstream_error'||c==='server_not_connected'))return S.snipitWhy;
   if(c==='upstream_error'&&e?.retryable||c==='consent_required')return '스니핏 사용 허용이 확인되지 않았어요. "권한 설정 열기"에서 스니핏을 켠 뒤 다시 눌러 주세요.';
   if(c==='server_unavailable')return '스니핏 서버가 잠시 응답하지 않아요. 잠시 뒤 다시 시도해 주세요.';
   if(c==='blocked_by_policy')return '조직 정책으로 이 기능을 쓸 수 없어요.';
@@ -575,7 +582,7 @@ async function diagnose(){
   $('dRun').disabled=true;$('dNote').textContent='스니핏·AI 사용 허용을 확인하는 중…';
   let snOK=false;try{snOK=await askSnipit(['sample'])}catch(e){}
   if(S.perm?.sample==='denied'){$('dRun').disabled=false;$('dNote').innerHTML='AI 사용이 꺼져 있어요. 켜야 진단할 수 있어요. '+permBtn;return}
-  $('dNote').innerHTML=snOK?'무료 조회 위주 · 경쟁 광고 검색에 1크레딧 · 2~3분':'스니핏 없이 진행해요. 광고 데이터를 쓰려면 스니핏을 켜 주세요. '+permBtn;
+  $('dNote').innerHTML=snOK?'무료 조회 위주 · 경쟁 광고 검색에 1크레딧 · 2~3분':(S.snipitWhy?para(S.snipitWhy)+'<br>스니핏 없이 AI 분석만 진행해요.':'스니핏 없이 진행해요. 광고 데이터를 쓰려면 스니핏을 켜 주세요. '+permBtn);
   const path=(()=>{try{return new URL(u).pathname.split('/').filter(Boolean)[0]||''}catch(e){return ''}})();
   const MARKET=/(^|\.)(naver\.com|coupang\.com|11st\.co\.kr|gmarket\.co\.kr|auction\.co\.kr|kakao\.com|ssg\.com|musinsa\.com|oliveyoung\.co\.kr|29cm\.co\.kr|kurly\.com)$/i;
   const market=MARKET.test(host)&&!!path;
@@ -727,9 +734,9 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').hidde
   else if(t.dataset.eng){S.eng=t.dataset.eng;invalidate();showErr('');renderEngine()}
   else if(t.dataset.r){S.ratio=t.dataset.r;invalidate();renderEngine()}
   else if(t.dataset.shot){const a=t.dataset.shot;S.picks=S.picks.includes(a)?S.picks.filter(x=>x!==a):[...S.picks,a].slice(0,4);invalidate();renderEngine()}
-  else if(t.id==='refSearch')askSnipit().then(ok=>ok?searchRefs():showErr('스니핏 사용이 꺼져 있어요. 화면 위쪽 메뉴의 권한에서 켜 주세요.'));
+  else if(t.id==='refSearch')askSnipit().then(ok=>ok?searchRefs():showErr(S.snipitWhy||'스니핏 사용이 꺼져 있어요. 화면 위쪽 메뉴의 권한에서 켜 주세요.'));
   else if(t.dataset.ref){S.ref=S.ref===t.dataset.ref?'':t.dataset.ref;$('refUrl').value='';invalidate();renderRefs()}
-  else if(t.id==='prep'){showErr('');const hit=preCheck();if(hit.length)return showErr('금지 표현이 있어요: '+hit.join(', ')+' — 검수 탭에서 고쳐 주세요.');if(!S.aid)setAid(newAid());S.eng==='snipit'?askSnipit().then(ok=>ok?snipitPrepare():showErr('스니핏 사용이 꺼져 있어요. 화면 위쪽 메뉴의 권한에서 켜 주세요.')):dreamPlan()}
+  else if(t.id==='prep'){showErr('');const hit=preCheck();if(hit.length)return showErr('금지 표현이 있어요: '+hit.join(', ')+' — 검수 탭에서 고쳐 주세요.');if(!S.aid)setAid(newAid());S.eng==='snipit'?askSnipit().then(ok=>ok?snipitPrepare():showErr(S.snipitWhy||'스니핏 사용이 꺼져 있어요. 화면 위쪽 메뉴의 권한에서 켜 주세요.')):dreamPlan()}
   else if(t.id==='run'){S.prepared?.dream?dreamRun():snipitRun()}
   else if(t.dataset.check)poll(t.dataset.check,true).catch(err=>status(errMsg(err),true));
   else if(t.id==='rFromMake'){$('rText').value=[$('mHead').value,$('mSub').value,$('mCta').value].filter(Boolean).join('\n')}
