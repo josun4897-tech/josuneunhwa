@@ -156,7 +156,7 @@ code{overflow-wrap:anywhere;font-size:13px}
 .it.hi{background:var(--blueT)}
 .it h4{margin:0 0 6px;font-size:15px;line-height:1.45;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .it p{margin:0}.it p+p{margin-top:6px}
-.kv{margin:6px 0 0;display:grid;gap:8px}.kv dt{font-size:12px;font-weight:600;color:var(--mute)}.kv dd{margin:-6px 0 0}
+.kv{margin:6px 0 0;display:grid;gap:8px}.kv>div{display:grid;gap:2px}.kv dt{font-size:12px;font-weight:600;color:var(--mute)}.kv dd{margin:0}
 .num{font-variant-numeric:tabular-nums}
 .swot.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .todo{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
@@ -164,6 +164,25 @@ code{overflow-wrap:anywhere;font-size:13px}
 .todo li{counter-increment:t;display:flex;flex-direction:column;gap:10px;background:var(--sf2);border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.6}
 .todo li::before{content:counter(t);width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
 .bb .refs{margin-top:0}
+@media(min-width:1001px){
+.bb .hg{grid-template-columns:minmax(0,1fr)}
+.bb .it{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 24px;align-items:start;padding:18px 22px}
+.bb .it>h4{margin:0;align-self:start}
+.bb .it>.ib:only-child{grid-column:1/-1}
+.bb .kv{margin:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px}
+.bb .kv>div{display:grid;gap:4px;align-content:start}.bb .kv dd{margin:0}
+.swot.four{grid-template-columns:minmax(0,1fr)}
+.swot.four>div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;padding:18px 22px}
+.swot.four h3{margin:0}.swot.four ul{display:flex;flex-wrap:wrap;gap:4px 28px}
+.todo{grid-template-columns:minmax(0,1fr)}
+.todo li{flex-direction:row;align-items:center;gap:16px;padding:16px 22px}.todo li::before{flex:none}
+.bb .plans{grid-template-columns:minmax(0,1fr)}
+.bb .plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px 32px;align-content:start;padding:22px}
+.bb .plan.rec{padding:21px}
+.bb .plan>*{grid-column:1}
+.bb .plan>dl{grid-column:2;grid-row:1/span 6;margin:0}
+.bb .plan>button{align-self:end}
+}
 @media(max-width:1000px){.bb .plans{grid-template-columns:repeat(auto-fit,minmax(16em,1fr))}.band{grid-template-columns:minmax(0,1fr);gap:18px}.bh{flex-direction:row;flex-wrap:wrap;align-items:center}.bh .note{flex-basis:100%}.swot.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.band{padding:22px 18px}.swot.four{grid-template-columns:minmax(0,1fr)}.todo li{flex-direction:row;align-items:baseline}.todo li::before{flex:none}}
 details summary{cursor:pointer}
@@ -690,8 +709,8 @@ function applyResearch(R){
 const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
 function renderResearch(R){
   const ev=R.evidence||{},sum=(R.settings||[]).reduce((a,x)=>a+(+x.monthly||0),0);
-  const it=(h,b,c='')=>`<div class="it ${c}">${h?`<h4>${h}</h4>`:''}${b}</div>`;
-  const kv=a=>`<dl class="kv">${a.filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const it=(h,b,c='')=>`<div class="it ${c}">${h?`<h4>${h}</h4>`:''}<div class="ib">${b}</div></div>`;
+  const kv=a=>`<dl class="kv">${a.filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   const hg=x=>`<div class="hg">${x}</div>`;
   const secs=[
    ['brand','브랜딩','',`<p class="lead">${para(R.branding?.positioning)}</p>${hg(it('브랜드 약속',`<p>${para(R.branding?.promise)}</p>`)+((R.branding?.pillars||[]).length?it('메시지 기둥',`<div class="row">${R.branding.pillars.map(p=>`<span class="tag blue">${para(p)}</span>`).join('')}</div>`):''))}`],
